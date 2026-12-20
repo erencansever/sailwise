@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -99,7 +100,9 @@ internal fun SailingsContent(
                 when (val list = uiState.list) {
                     SailingsListState.Loading -> LoadingState()
                     is SailingsListState.Content -> LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag(SailingsTestTags.LIST),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -137,6 +140,11 @@ internal fun SailingsContent(
         }
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
+}
+
+/** Stable handles for UI tests, independent of texts and layout. */
+object SailingsTestTags {
+    const val LIST = "sailings_list"
 }
 
 /** Pull-to-refresh needs a scrollable child, even for a single centered message. */
