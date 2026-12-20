@@ -1,0 +1,30 @@
+{
+  "updated_at": "2026-12-20T09:00:00Z",
+  "sailings": [
+    {
+      "route_id": "ist-bur",
+      "departure_time": "18:30",
+      "status": "DELAYED",
+      "delay_minutes": 25,
+      "reason": "Strong northerly winds in the Sea of Marmara"
+    },
+    {
+      "route_id": "dov-cal",
+      "departure_time": "10:00",
+      "status": "CANCELLED",
+      "reason": "Technical issue with the vessel"
+    },
+    {
+      "route_id": "cph-osl",
+      "departure_time": "16:30",
+      "status": "DELAYED",
+      "delay_minutes": 40,
+      "reason": "Late arrival of the inbound sailing"
+    },
+    {
+      "route_id": "ces-chi",
+      "departure_time": "09:00",
+      "status": "ON_TIME"
+    }
+  ]
+}
