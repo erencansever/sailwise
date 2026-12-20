@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Sailwise</string>
+    <string name="welcome_title">Sailwise</string>
+    <string name="welcome_subtitle">Your ferry trip companion</string>
+</resources>

@@ -1,0 +1,68 @@
+# Sailwise ⛴️
+
+A ferry trip companion for Android: browse routes and sailings, follow delays in real time, and keep your boarding pass available **offline** — because there is rarely good signal at sea.
+
+Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focus on **AI-assisted development done responsibly**: every AI contribution is reviewed, verified and documented in the [AI Playbook](docs/ai-playbook.md).
+
+> Sailwise is an independent personal project. It is not affiliated with, or endorsed by, any ferry operator.
+
+## What this project demonstrates
+
+| Skill | Where to find it |
+|---|---|
+| Kotlin & Jetpack Compose | All UI — `app/src/main/java/.../ui` |
+| Modern architecture (MVVM / MVI) | ViewModels + immutable `UiState` — *Step 1–4* |
+| Android Jetpack & Material Design | Navigation, Room, Lifecycle, Material 3 — *Step 1–5* |
+| REST APIs & third-party libraries | Retrofit, kotlinx.serialization, Room — *Step 2, 5* |
+| Unit & UI testing | `app/src/test`, `app/src/androidTest` — *Step 6* |
+| Code review & Git workflow | One feature branch + pull request per step |
+| CI/CD | GitHub Actions — *Step 7* |
+| AI-assisted development | [AI Playbook](docs/ai-playbook.md): prompts, model comparison, AI mistakes caught in review |
+| Debugging & profiling | Notes in the AI Playbook and PRs — *Step 8* |
+
+## Status
+
+🚧 Early development — see the roadmap below.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose, Material 3 |
+| Architecture | MVVM with unidirectional data flow (MVI-style `UiState`) — *Step 1* |
+| Networking | Retrofit + kotlinx.serialization — *Step 2* |
+| Persistence | Room (offline-first cache) — *Step 5* |
+| Navigation | Navigation Compose — *Step 1* |
+| DI | Hilt — *Step 1* |
+| Testing | JUnit, Turbine, MockWebServer, Compose UI tests — *Step 6* |
+| CI | GitHub Actions — *Step 7* |
+| Build | Gradle Kotlin DSL, version catalog |
+
+## Roadmap
+
+- [x] **0 · Setup** — Gradle scaffold, Compose, Material 3 theme
+- [ ] **1 · Architecture** — packages, Hilt, Navigation, theme
+- [ ] **2 · Data layer** — mock API, Retrofit, DTO → domain mapping, repository
+- [ ] **3 · Sailings** — route & sailing list, search and filters
+- [ ] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
+- [ ] **5 · My trips & offline** — Room cache, offline-first repository, QR boarding pass
+- [ ] **6 · Tests** — unit tests and Compose UI tests
+- [ ] **7 · CI** — build, test and lint on every pull request
+- [ ] **8 · AI Playbook & docs** — screenshots, architecture diagram
+- [ ] **9 · Release** — signed release build, Play internal testing
+
+## Getting started
+
+Requirements: Android Studio (latest stable), JDK 17+.
+
+```bash
+git clone https://github.com/erencansever/sailwise.git
+cd sailwise
+./gradlew assembleDebug        # build
+./gradlew testDebugUnitTest    # unit tests
+```
+
+## License
+
+[MIT](LICENSE)
