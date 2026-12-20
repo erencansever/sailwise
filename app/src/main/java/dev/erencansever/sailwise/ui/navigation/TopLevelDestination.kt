@@ -16,6 +16,9 @@ data object TripsRoute
 @Serializable
 data class SailingDetailsRoute(val sailingId: String, val epochDay: Long)
 
+@Serializable
+data class BoardingPassRoute(val bookingReference: String)
+
 /** Destinations shown in the bottom navigation bar. */
 enum class TopLevelDestination(
     val route: Any,

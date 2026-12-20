@@ -1,6 +1,6 @@
 # Sailwise ⛴️
 
-A ferry trip companion for Android: browse routes and sailings, follow delays in real time, and keep your boarding pass available **offline** — because there is rarely good signal at sea.
+A ferry trip companion for Android: browse routes and sailings, follow delays in real time, save trips, and keep your boarding pass available **offline** — because there is rarely good signal at sea.
 
 Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focus on **AI-assisted development done responsibly**: every AI contribution is reviewed, verified and documented in the [AI Playbook](docs/ai-playbook.md).
 
@@ -12,8 +12,8 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 |---|---|
 | Kotlin & Jetpack Compose | All UI — `app/src/main/java/.../ui` |
 | Modern architecture (MVVM / MVI) | `SailingsViewModel`: events in (`SailingsEvent`), one immutable `SailingsUiState` out |
-| Android Jetpack & Material Design | Navigation, Room, Lifecycle, Material 3 — *Step 1–5* |
-| REST APIs & third-party libraries | Retrofit, OkHttp, kotlinx.serialization (`data/remote`); Room — *Step 5* |
+| Android Jetpack & Material Design | Navigation, Room, Lifecycle, Hilt, Material 3 |
+| REST APIs & third-party libraries | Retrofit, OkHttp, kotlinx.serialization, Room, ZXing |
 | Unit & UI testing | `app/src/test`, `app/src/androidTest` — *Step 6* |
 | Code review & Git workflow | One feature branch + pull request per step |
 | CI/CD | GitHub Actions — *Step 7* |
@@ -32,10 +32,10 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | UI | Jetpack Compose, Material 3 |
 | Architecture | MVVM with unidirectional data flow (MVI-style `UiState`) |
 | Networking | Retrofit + OkHttp + kotlinx.serialization, [static mock API](mock-api/README.md) on GitHub Pages |
-| Persistence | Room (offline-first cache) — *Step 5* |
+| Persistence | Room: API document cache + trips table, exported schema (`app/schemas`) |
 | Navigation | Navigation Compose (type-safe routes) |
 | DI | Hilt (KSP) |
-| Testing | JUnit, kotlinx-coroutines-test, MockWebServer, contract tests; Compose UI tests — *Step 6* |
+| Testing | JUnit, kotlinx-coroutines-test, Turbine, MockWebServer, contract tests, instrumented Room tests; Compose UI tests — *Step 6* |
 | CI | GitHub Actions — *Step 7* |
 | Build | Gradle Kotlin DSL, version catalog |
 
@@ -46,7 +46,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 - [x] **2 · Data layer** — mock API, Retrofit, DTO → domain mapping, repository
 - [x] **3 · Sailings** — route & sailing list, search and filters
 - [x] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
-- [ ] **5 · My trips & offline** — Room cache, offline-first repository, QR boarding pass
+- [x] **5 · My trips & offline** — Room cache, offline-first repository, QR boarding pass
 - [ ] **6 · Tests** — unit tests and Compose UI tests
 - [ ] **7 · CI** — build, test and lint on every pull request
 - [ ] **8 · AI Playbook & docs** — screenshots, architecture diagram
@@ -57,6 +57,10 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | Delays | Cancellations | Dark theme | Errors |
 |---|---|---|---|
 | ![Delayed sailing](docs/screenshots/sailings-delayed.png) | ![Cancelled sailing](docs/screenshots/sailings-cancelled.png) | ![Dark theme](docs/screenshots/sailings-dark.png) | ![Error state](docs/screenshots/sailings-error.png) |
+
+| My trips | Boarding pass (works offline) | Offline mode |
+|---|---|---|
+| ![My trips](docs/screenshots/trips.png) | ![Boarding pass](docs/screenshots/boarding-pass.png) | ![Offline banner](docs/screenshots/offline.png) |
 
 | Details: cancelled | Details: delayed, overnight |
 |---|---|

@@ -13,6 +13,10 @@ import java.time.format.DateTimeFormatter
 /**
  * Turns weekly timetables into concrete sailings for a date and applies live status updates.
  * Pure Kotlin with no Android or I/O dependencies, so it is fully unit-testable.
+ *
+ * Status updates describe the sailings of the day the feed was published: they are applied only
+ * when [sailingsOn]'s date equals the local date of `statusUpdatedAt` at the route's origin.
+ * Otherwise today's 18:30 delay would also show on every future 18:30 sailing.
  */
 object SailingScheduler {
 
@@ -30,6 +34,7 @@ object SailingScheduler {
 
         return routes
             .flatMap { route ->
+                val feedApplies = statusUpdatedAt == null || statusUpdatedAt.atZone(route.zoneId).toLocalDate() == date
                 route.departures
                     .filter { date.dayOfWeek in it.days }
                     .map { departure ->
@@ -37,8 +42,8 @@ object SailingScheduler {
                             id = "${route.id}-${date.format(idDate)}-${departure.time.format(idTime)}",
                             route = route,
                             scheduledDeparture = ZonedDateTime.of(date, departure.time, route.zoneId),
-                            status = statusByKey[route.id to departure.time] ?: SailingStatus.OnTime,
-                            statusUpdatedAt = statusUpdatedAt,
+                            status = statusByKey[route.id to departure.time].takeIf { feedApplies } ?: SailingStatus.OnTime,
+                            statusUpdatedAt = statusUpdatedAt.takeIf { feedApplies },
                         )
                     }
             }

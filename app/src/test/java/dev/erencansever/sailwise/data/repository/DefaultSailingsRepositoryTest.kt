@@ -4,8 +4,11 @@ import dev.erencansever.sailwise.data.remote.SailwiseApi
 import dev.erencansever.sailwise.domain.model.SailingStatus
 import dev.erencansever.sailwise.domain.result.DataError
 import dev.erencansever.sailwise.domain.result.DataResult
+import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -14,7 +17,9 @@ import mockwebserver3.MockWebServer
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import org.junit.After
+import dev.erencansever.sailwise.testing.FakeCacheDao
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -25,6 +30,14 @@ class DefaultSailingsRepositoryTest {
 
     private val server = MockWebServer()
     private val dispatcher = StandardTestDispatcher()
+    private val json = Json { ignoreUnknownKeys = true }
+    private val cacheDao = FakeCacheDao()
+    private var now = Instant.parse("2026-12-20T09:30:00Z")
+    private val clock = object : Clock() {
+        override fun getZone(): ZoneId = ZoneId.of("UTC")
+        override fun withZone(zone: ZoneId?): Clock = this
+        override fun instant(): Instant = now
+    }
     private lateinit var repository: DefaultSailingsRepository
 
     private val sunday = LocalDate.of(2026, 12, 20)
@@ -53,10 +66,10 @@ class DefaultSailingsRepositoryTest {
         val api = Retrofit.Builder()
             .baseUrl(server.url("/v1/"))
             .client(OkHttpClient())
-            .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(SailwiseApi::class.java)
-        repository = DefaultSailingsRepository(api, dispatcher)
+        repository = DefaultSailingsRepository(api, cacheDao, json, clock, dispatcher)
     }
 
     @After
@@ -85,7 +98,9 @@ class DefaultSailingsRepositoryTest {
         val result = repository.getSailings(sunday)
 
         assertTrue(result is DataResult.Success)
-        val sailings = (result as DataResult.Success).data
+        val snapshot = (result as DataResult.Success).data
+        assertNull("fresh data is not marked as cached", snapshot.cachedAt)
+        val sailings = snapshot.sailings
         assertEquals(2, sailings.size)
         assertEquals(SailingStatus.OnTime, sailings[0].status)
         assertEquals(SailingStatus.Delayed(Duration.ofMinutes(25), null), sailings[1].status)
@@ -98,9 +113,52 @@ class DefaultSailingsRepositoryTest {
         val found = repository.getSailing(sunday, "ist-bur-20261220-1830")
         val missing = repository.getSailing(sunday, "ist-bur-20261220-2359")
 
-        assertEquals(SailingStatus.Delayed(Duration.ofMinutes(25), null), (found as DataResult.Success).data?.status)
-        assertEquals(java.time.Instant.parse("2026-12-20T09:00:00Z"), found.data?.statusUpdatedAt)
+        assertEquals(SailingStatus.Delayed(Duration.ofMinutes(25), null), (found as DataResult.Success).data?.sailing?.status)
+        assertEquals(Instant.parse("2026-12-20T09:00:00Z"), found.data?.sailing?.statusUpdatedAt)
         assertEquals(DataResult.Success(null), missing)
+    }
+
+    @Test
+    fun `when the network fails, the last cached timetable is used and marked with its age`() = runTest(dispatcher) {
+        serve()
+        repository.getSailings(sunday) // fills the cache at 09:30
+        server.close()
+        now = Instant.parse("2026-12-20T11:00:00Z")
+
+        val result = repository.getSailings(sunday)
+
+        val snapshot = (result as DataResult.Success).data
+        assertEquals(Instant.parse("2026-12-20T09:30:00Z"), snapshot.cachedAt)
+        assertEquals(2, snapshot.sailings.size)
+        assertEquals(SailingStatus.Delayed(Duration.ofMinutes(25), null), snapshot.sailings[1].status)
+    }
+
+    @Test
+    fun `server errors also fall back to the cache`() = runTest(dispatcher) {
+        serve()
+        repository.getSailings(sunday)
+        serve(routes = MockResponse.Builder().code(503).build())
+
+        val snapshot = (repository.getSailings(sunday) as DataResult.Success).data
+
+        assertEquals(2, snapshot.sailings.size)
+        assertTrue(snapshot.cachedAt != null)
+    }
+
+    @Test
+    fun `without a cache, the network error is returned`() = runTest(dispatcher) {
+        server.close()
+
+        assertEquals(DataResult.Failure(DataError.Network), repository.getSailings(sunday))
+    }
+
+    @Test
+    fun `unusable responses are not cached`() = runTest(dispatcher) {
+        serve(routes = ok(routesJson.replace("Europe/Istanbul", "Mars/Olympus")))
+
+        repository.getSailings(sunday)
+
+        assertTrue(cacheDao.documents.isEmpty())
     }
 
     @Test

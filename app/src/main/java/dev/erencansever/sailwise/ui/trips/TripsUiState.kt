@@ -1,11 +1,26 @@
 package dev.erencansever.sailwise.ui.trips
 
-/**
- * Everything the Trips screen can show. The screen renders exactly one of these states,
- * so impossible combinations (e.g. loading *and* error) cannot be represented.
- * A `Content` state is added once the data layer exists.
- */
-sealed interface TripsUiState {
-    data object Loading : TripsUiState
-    data object Empty : TripsUiState
+import dev.erencansever.sailwise.domain.model.SailingStatus
+import dev.erencansever.sailwise.domain.model.Trip
+
+data class TripsUiState(
+    val isLoading: Boolean = true,
+    val upcoming: List<TripItem> = emptyList(),
+    val past: List<TripItem> = emptyList(),
+    /** A trip that was just deleted and can still be restored (undo snackbar). */
+    val recentlyDeleted: Trip? = null,
+) {
+    val isEmpty: Boolean get() = !isLoading && upcoming.isEmpty() && past.isEmpty()
+}
+
+/** A saved trip with its live status, if the status feed (or its cache) knows it. */
+data class TripItem(
+    val trip: Trip,
+    val status: SailingStatus?,
+)
+
+sealed interface TripsEvent {
+    data class Delete(val trip: Trip) : TripsEvent
+    data object UndoDelete : TripsEvent
+    data object DeleteMessageShown : TripsEvent
 }

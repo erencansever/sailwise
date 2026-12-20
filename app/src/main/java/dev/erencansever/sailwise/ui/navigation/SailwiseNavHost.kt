@@ -7,6 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import dev.erencansever.sailwise.ui.boardingpass.BoardingPassScreen
 import dev.erencansever.sailwise.ui.details.SailingDetailsScreen
 import dev.erencansever.sailwise.ui.sailings.SailingsScreen
 import dev.erencansever.sailwise.ui.trips.TripsScreen
@@ -33,12 +34,18 @@ fun SailwiseNavHost(
                 },
             )
         }
-        composable<TripsRoute> { TripsScreen() }
+        composable<TripsRoute> {
+            TripsScreen(onTripClick = { trip -> navController.navigate(BoardingPassRoute(trip.bookingReference)) })
+        }
         composable<SailingDetailsRoute> { backStackEntry ->
             SailingDetailsScreen(
                 route = backStackEntry.toRoute(),
                 onBack = { navController.navigateUp() },
+                onShowBoardingPass = { reference -> navController.navigate(BoardingPassRoute(reference)) },
             )
+        }
+        composable<BoardingPassRoute> { backStackEntry ->
+            BoardingPassScreen(route = backStackEntry.toRoute(), onBack = { navController.navigateUp() })
         }
     }
 }

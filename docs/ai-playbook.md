@@ -38,6 +38,9 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 | 9 | 2 · Data layer (found in 4) | Modelled one time zone per **route**, so arrivals were shown in the origin's zone: Dover 10:00 + 90 min showed 11:30 instead of 12:30 in Calais | Designing the details screen ("which local time is this?"), not a test — the tests encoded the same wrong assumption | Time zone moved to each **port**; arrivals use the destination's zone; regression test added. The mock API changed in place because nothing is released yet — a public API would need a new version or both fields during migration |
 | 10 | 4 · Details | Read navigation arguments with `SavedStateHandle.toRoute()` inside the ViewModel | Unit tests crashed: `toRoute()` needs Android's `Uri` | Decode the route in the NavHost and pass it with **Hilt assisted injection**; the ViewModel is now plain Kotlin and tested without Robolectric |
 | 11 | 4 · Details | Overnight crossings showed only the arrival *time* on the details screen | Emulator check of Copenhagen → Oslo (17 h) | Arrival date shown when it differs from the departure date |
+| 12 | 5 · Trips & offline | Added `kotlinx-coroutines-test` 1.11 while the app silently resolved coroutines **1.9** through AndroidX | Unit tests passed; **instrumented** tests crashed with `NoSuchMethodError` (app and test APK disagreed) | `kotlinx-coroutines-bom` for app, unit-test and instrumented-test classpaths |
+| 13 | 2 · Data layer (found in 5) | Status entries were keyed by route + time only, so today's 18:30 delay also appeared on **every future** 18:30 sailing | Booking tomorrow's sailing on the emulator showed "Status updated" on a day the feed doesn't describe | Statuses apply only to sailings on the local date of `updated_at`; the Pages workflow re-stamps `updated_at` daily so the demo feed stays "today" |
+| 14 | 5 · Trips & offline | Undo snackbar used the default short duration (4 s) | Manual test: the undo button was gone before I could reach it | `SnackbarDuration.Long` for snackbars with an action |
 
 ## Log
 
@@ -75,3 +78,10 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 - **Lessons:**
   - The most valuable bug this step was in *old* code, and tests didn't catch it because they shared the AI's wrong mental model. Domain review ("what time is shown on a real ticket?") found it.
   - When a library makes code hard to test, change the design rather than adding heavier test tooling.
+
+### Step 5 · Trips & offline
+- **AI:** Room database (document cache + trips table with embedded ports and a unique index), network-first repository with cache fallback, booking flow with collision-safe references, My trips (upcoming/past, live status, swipe-to-delete with undo and an accessibility action), offline QR boarding pass, exported Room schema.
+- **Verification:** 61 unit tests, **5 instrumented Room tests on the emulator**, lint 0 issues; manual run against the live API: book, boarding pass, airplane mode (cached sailings with an offline banner, boarding pass still opens), delete + undo.
+- **Lessons:**
+  - Different test layers catch different bugs: #12 was invisible to unit tests, #13 was invisible to all tests because the tests encoded the same assumption — again a domain question found it.
+  - Run the real app in the real conditions (airplane mode) instead of trusting that "offline-first" code works.

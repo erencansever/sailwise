@@ -44,6 +44,7 @@ import dev.erencansever.sailwise.domain.result.DataError
 import dev.erencansever.sailwise.ui.components.EmptyState
 import dev.erencansever.sailwise.ui.components.ErrorState
 import dev.erencansever.sailwise.ui.components.LoadingState
+import dev.erencansever.sailwise.ui.components.OfflineBanner
 import dev.erencansever.sailwise.ui.format.currentLocale
 import dev.erencansever.sailwise.ui.format.dateLabel
 import dev.erencansever.sailwise.ui.format.errorMessage
@@ -88,6 +89,7 @@ internal fun SailingsContent(
                 onSelect = { onEvent(SailingsEvent.DateSelected(it)) },
             )
             SearchAndFilters(uiState = uiState, onEvent = onEvent)
+            uiState.offlineDataFrom?.let { OfflineBanner(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
 
             PullToRefreshBox(
                 isRefreshing = uiState.isRefreshing,

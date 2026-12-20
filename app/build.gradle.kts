@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.room)
 }
 
 android {
@@ -54,7 +55,20 @@ android {
     }
 }
 
+room {
+    // Exported schemas are committed, so every database version can be reviewed and migration-tested.
+    schemaDirectory("$projectDir/schemas")
+}
+
 dependencies {
+    // One coroutines version everywhere. Without the BOM, the app got 1.9 through AndroidX while the
+    // tests used 1.11, and instrumented tests crashed with NoSuchMethodError (see docs/ai-playbook.md #12).
+    val coroutinesBom = platform(libs.kotlinx.coroutines.bom)
+    implementation(coroutinesBom)
+    testImplementation(coroutinesBom)
+    androidTestImplementation(coroutinesBom)
+    implementation(libs.kotlinx.coroutines.android)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -73,6 +87,11 @@ dependencies {
     implementation(libs.okhttp)
     debugImplementation(libs.okhttp.logging)
 
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+    implementation(libs.zxing.core)
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     // Hilt 2.61 bundles kotlin-metadata-jvm 2.4, which cannot read Kotlin 2.5 class metadata.
@@ -86,6 +105,7 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver)
 
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
