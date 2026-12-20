@@ -16,20 +16,37 @@ private val LightColors = lightColorScheme(
     onPrimaryContainer = OnNavyContainer,
     secondary = SeaTeal,
     secondaryContainer = SeaTealContainer,
+    onSecondaryContainer = OnSeaTealContainer,
     tertiary = SignalOrange,
+    tertiaryContainer = SignalOrangeContainer,
+    onTertiaryContainer = OnSignalOrangeContainer,
     background = SurfaceLight,
     surface = SurfaceLight,
+    surfaceVariant = SurfaceVariantLight,
+    surfaceContainerLowest = SurfaceContainerLowestLight,
+    surfaceContainerLow = SurfaceContainerLowLight,
     surfaceContainer = SurfaceContainerLight,
+    surfaceContainerHigh = SurfaceContainerHighLight,
+    surfaceContainerHighest = SurfaceContainerHighestLight,
 )
 
 private val DarkColors = darkColorScheme(
     primary = NavyLight,
     primaryContainer = NavyDarkContainer,
     secondary = SeaTealLight,
+    secondaryContainer = SeaTealDarkContainer,
+    onSecondaryContainer = SeaTealContainer,
     tertiary = SignalOrangeLight,
+    tertiaryContainer = SignalOrangeDarkContainer,
+    onTertiaryContainer = SignalOrangeContainer,
     background = SurfaceDark,
     surface = SurfaceDark,
+    surfaceVariant = SurfaceVariantDark,
+    surfaceContainerLowest = SurfaceContainerLowestDark,
+    surfaceContainerLow = SurfaceContainerLowDark,
     surfaceContainer = SurfaceContainerDark,
+    surfaceContainerHigh = SurfaceContainerHighDark,
+    surfaceContainerHighest = SurfaceContainerHighestDark,
 )
 
 /**

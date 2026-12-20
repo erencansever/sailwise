@@ -1,3 +1,5 @@
+val defaultApiBaseUrl = "https://erencansever.github.io/sailwise/v1/"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -20,10 +22,17 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "API_BASE_URL", "\"https://erencansever.github.io/sailwise/v1/\"")
+        buildConfigField("String", "API_BASE_URL", "\"$defaultApiBaseUrl\"")
     }
 
     buildTypes {
+        debug {
+            // Debug builds can use a local copy of the mock API, e.g. from the emulator:
+            //   python3 -m http.server 8000 --directory mock-api
+            //   ./gradlew installDebug -Psailwise.apiBaseUrl=http://10.0.2.2:8000/v1/
+            val apiBaseUrl = providers.gradleProperty("sailwise.apiBaseUrl").getOrElse(defaultApiBaseUrl)
+            buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
