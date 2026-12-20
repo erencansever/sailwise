@@ -10,6 +10,7 @@ import dev.erencansever.sailwise.domain.schedule.SailingScheduler
 import dev.erencansever.sailwise.testing.FakeSailingsRepository
 import dev.erencansever.sailwise.testing.MainDispatcherRule
 import dev.erencansever.sailwise.testing.TestData
+import dev.erencansever.sailwise.testing.keepSubscribed
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Instant
@@ -51,10 +52,8 @@ class SailingsViewModelTest {
 
     private fun createViewModel() = SailingsViewModel(repository, clock)
 
-    /** Keeps uiState subscribed (it uses WhileSubscribed), as the screen would. */
-    private fun kotlinx.coroutines.test.TestScope.keepSubscribed(viewModel: SailingsViewModel) {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
-    }
+    private fun kotlinx.coroutines.test.TestScope.keepSubscribed(viewModel: SailingsViewModel) =
+        keepSubscribed(viewModel.uiState)
 
     @Test
     fun `shows loading, then today's sailings`() = runTest {
@@ -161,5 +160,20 @@ class SailingsViewModelTest {
         viewModel.onEvent(SailingsEvent.QueryChanged(""))
         assertEquals(listOf("ist-bur"), (viewModel.uiState.value.list as SailingsListState.Content).sailings.map { it.route.id })
         assertEquals(1, repository.requestedDates.size)
+    }
+
+    @Test
+    fun `cached data shows when it was fetched`() = runTest {
+        val fetchedAt = Instant.parse("2026-12-20T06:30:00Z")
+        repository.defaultResult = DataResult.Success(sailings())
+        repository.cachedAt = fetchedAt
+        val viewModel = createViewModel()
+        keepSubscribed(viewModel)
+
+        assertEquals(fetchedAt, viewModel.uiState.value.offlineDataFrom)
+
+        repository.cachedAt = null
+        viewModel.onEvent(SailingsEvent.Refresh)
+        assertNull(viewModel.uiState.value.offlineDataFrom)
     }
 }

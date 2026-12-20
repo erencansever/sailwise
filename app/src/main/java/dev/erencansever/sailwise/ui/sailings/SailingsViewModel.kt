@@ -9,6 +9,7 @@ import dev.erencansever.sailwise.domain.result.DataError
 import dev.erencansever.sailwise.domain.result.DataResult
 import dev.erencansever.sailwise.domain.search.SailingSearch
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -35,6 +36,7 @@ class SailingsViewModel @Inject constructor(
         val query: String = "",
         val hideCancelled: Boolean = false,
         val sailings: List<Sailing>? = null, // null = nothing loaded for selectedDate yet
+        val cachedAt: Instant? = null,
         val isLoading: Boolean = true,
         val isRefreshing: Boolean = false,
         val error: DataError? = null,
@@ -77,7 +79,8 @@ class SailingsViewModel @Inject constructor(
             state.update { current ->
                 val idle = current.copy(isLoading = false, isRefreshing = false)
                 when (result) {
-                    is DataResult.Success -> idle.copy(sailings = result.data, error = null)
+                    is DataResult.Success ->
+                        idle.copy(sailings = result.data.sailings, cachedAt = result.data.cachedAt, error = null)
                     // Keep showing older data if we have it; only block the screen when there is nothing to show.
                     is DataResult.Failure ->
                         if (current.sailings != null) idle.copy(transientError = result.error)
@@ -102,6 +105,7 @@ class SailingsViewModel @Inject constructor(
         },
         isRefreshing = isRefreshing,
         transientError = transientError,
+        offlineDataFrom = cachedAt.takeIf { sailings != null },
     )
 
     private companion object {

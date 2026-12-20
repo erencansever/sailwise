@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -85,5 +86,32 @@ fun ErrorState(
             textAlign = TextAlign.Center,
         )
         Button(onClick = onRetry) { Text(retryLabel) }
+    }
+}
+
+/** Shown when cached data is displayed because the network is unavailable. */
+@Composable
+fun OfflineBanner(dataFrom: java.time.Instant, modifier: Modifier = Modifier) {
+    val time = dev.erencansever.sailwise.ui.format.Formatters.time(
+        dataFrom.atZone(java.time.ZoneId.systemDefault()),
+        dev.erencansever.sailwise.ui.format.currentLocale(),
+    )
+    androidx.compose.material3.Surface(
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(painterResource(dev.erencansever.sailwise.R.drawable.ic_offline), contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(
+                text = androidx.compose.ui.res.stringResource(dev.erencansever.sailwise.R.string.offline_banner, time),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
     }
 }

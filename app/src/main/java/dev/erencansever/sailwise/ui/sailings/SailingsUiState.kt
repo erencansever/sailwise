@@ -2,6 +2,7 @@ package dev.erencansever.sailwise.ui.sailings
 
 import dev.erencansever.sailwise.domain.model.Sailing
 import dev.erencansever.sailwise.domain.result.DataError
+import java.time.Instant
 import java.time.LocalDate
 
 /** Everything the Sailings screen renders. Immutable; produced only by [SailingsViewModel]. */
@@ -15,6 +16,8 @@ data class SailingsUiState(
     val isRefreshing: Boolean,
     /** A refresh failed while older data is still on screen: shown once as a snackbar, then cleared. */
     val transientError: DataError?,
+    /** Set when the network failed and cached data is shown: when that data was fetched. */
+    val offlineDataFrom: Instant? = null,
 )
 
 /** The list area shows exactly one of these. */
