@@ -16,11 +16,15 @@ import kotlinx.coroutines.CompletableDeferred
  * By default answers immediately with [defaultResult]; with [holdResponses] each request waits
  * until the test calls [respond], which makes loading states and race conditions testable.
  * Set [cachedAt] to simulate data served from the offline cache.
+ * Shared by JVM unit tests and instrumented tests (src/sharedTest).
  */
 class FakeSailingsRepository : SailingsRepository {
 
     val requestedDates = mutableListOf<LocalDate>()
     var defaultResult: DataResult<List<Sailing>> = DataResult.Success(emptyList())
+
+    /** When set, answers with the sailings this function builds for the requested date (overrides [defaultResult]). */
+    var sailingsForDate: ((LocalDate) -> List<Sailing>)? = null
     var cachedAt: Instant? = null
     var holdResponses = false
 
@@ -37,7 +41,7 @@ class FakeSailingsRepository : SailingsRepository {
         val result = if (holdResponses) {
             CompletableDeferred<DataResult<List<Sailing>>>().also { pending[date] = it }.await()
         } else {
-            defaultResult
+            sailingsForDate?.let { DataResult.Success(it(date)) } ?: defaultResult
         }
         return result.map { SailingsSnapshot(it, cachedAt) }
     }
