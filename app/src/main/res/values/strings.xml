@@ -63,7 +63,35 @@
     <string name="action_share">Share sailing</string>
     <string name="action_back">Back</string>
 
+    <!-- Booking -->
+    <string name="action_add_to_trips">Add to My trips</string>
+    <string name="action_boarding_pass">Boarding pass</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="details_in_trips">In My trips</string>
+    <string name="book_dialog_title">Who is travelling?</string>
+    <string name="book_dialog_name">Passenger name</string>
+    <string name="book_dialog_demo_note">Demo app: this saves the trip on your device only. No payment, no real reservation.</string>
+    <string name="book_dialog_confirm">Save trip</string>
+
+    <!-- Offline -->
+    <string name="offline_banner">Offline · showing data from %s</string>
+
     <!-- Trips -->
     <string name="trips_empty_title">No trips yet</string>
-    <string name="trips_empty_message">Your bookings and boarding passes will appear here, even when you are offline.</string>
+    <string name="trips_empty_message">Open a sailing and tap “Add to My trips”. Your boarding passes will work offline.</string>
+    <string name="trips_upcoming">Upcoming</string>
+    <string name="trips_past">Past</string>
+    <string name="trips_when">%1$s · %2$s</string>
+    <string name="trips_deleted">Trip %s deleted</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_delete_trip">Delete trip</string>
+
+    <!-- Boarding pass -->
+    <string name="boarding_pass_title">Boarding pass</string>
+    <string name="boarding_pass_passenger">Passenger</string>
+    <string name="boarding_pass_reference">Booking</string>
+    <string name="boarding_pass_hint">Show this code at check-in. It is stored on your phone and works without a connection.</string>
+    <string name="boarding_pass_qr_description">QR code for booking %s</string>
+    <string name="boarding_pass_not_found_title">Boarding pass not found</string>
+    <string name="boarding_pass_not_found_message">This trip may have been deleted.</string>
 </resources>

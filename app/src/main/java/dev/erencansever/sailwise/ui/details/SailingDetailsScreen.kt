@@ -1,6 +1,19 @@
 package dev.erencansever.sailwise.ui.details
 
 import android.content.Intent
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import dev.erencansever.sailwise.ui.components.OfflineBanner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,12 +78,19 @@ import java.util.Locale
 fun SailingDetailsScreen(
     route: SailingDetailsRoute,
     onBack: () -> Unit,
+    onShowBoardingPass: (bookingReference: String) -> Unit,
     viewModel: SailingDetailsViewModel = hiltViewModel<SailingDetailsViewModel, SailingDetailsViewModel.Factory>(
         creationCallback = { factory -> factory.create(route) },
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    SailingDetailsContent(uiState = uiState, onBack = onBack, onRetry = viewModel::retry)
+    SailingDetailsContent(
+        uiState = uiState,
+        onBack = onBack,
+        onRetry = viewModel::retry,
+        onBook = viewModel::book,
+        onShowBoardingPass = onShowBoardingPass,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,6 +99,8 @@ internal fun SailingDetailsContent(
     uiState: SailingDetailsUiState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onBook: (passengerName: String) -> Unit = {},
+    onShowBoardingPass: (bookingReference: String) -> Unit = {},
 ) {
     val sailing = (uiState as? SailingDetailsUiState.Content)?.sailing
     Scaffold(
@@ -102,7 +124,7 @@ internal fun SailingDetailsContent(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (uiState) {
                 SailingDetailsUiState.Loading -> LoadingState()
-                is SailingDetailsUiState.Content -> SailingDetailsBody(uiState.sailing)
+                is SailingDetailsUiState.Content -> SailingDetailsBody(uiState, onBook, onShowBoardingPass)
                 SailingDetailsUiState.NotFound -> EmptyState(
                     iconRes = R.drawable.ic_sailings,
                     title = stringResource(R.string.details_not_found_title),
@@ -120,7 +142,13 @@ internal fun SailingDetailsContent(
 }
 
 @Composable
-private fun SailingDetailsBody(sailing: Sailing, locale: Locale = currentLocale()) {
+private fun SailingDetailsBody(
+    content: SailingDetailsUiState.Content,
+    onBook: (String) -> Unit,
+    onShowBoardingPass: (String) -> Unit,
+    locale: Locale = currentLocale(),
+) {
+    val sailing = content.sailing
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -133,11 +161,82 @@ private fun SailingDetailsBody(sailing: Sailing, locale: Locale = currentLocale(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        content.cachedAt?.let { OfflineBanner(it) }
         StatusCard(sailing, locale)
+        TripSection(content, onBook, onShowBoardingPass)
         JourneyCard(sailing, locale)
         InfoCard(sailing, locale)
     }
 }
+
+/** "Add to My trips" or, once saved, the booking reference with a link to the boarding pass. */
+@Composable
+private fun TripSection(
+    content: SailingDetailsUiState.Content,
+    onBook: (String) -> Unit,
+    onShowBoardingPass: (String) -> Unit,
+) {
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    val trip = content.trip
+    when {
+        trip != null -> OutlinedCard(Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.details_in_trips), style = MaterialTheme.typography.labelLarge)
+                    Text(trip.bookingReference, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
+                Button(onClick = { onShowBoardingPass(trip.bookingReference) }) {
+                    Text(stringResource(R.string.action_boarding_pass))
+                }
+            }
+        }
+        content.canBook -> Button(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.action_add_to_trips))
+        }
+    }
+    if (showDialog) {
+        PassengerNameDialog(
+            onConfirm = { name ->
+                showDialog = false
+                onBook(name)
+            },
+            onDismiss = { showDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun PassengerNameDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    val isValid = name.isNotBlank() && name.length <= MAX_NAME_LENGTH
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.book_dialog_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { if (it.length <= MAX_NAME_LENGTH) name = it },
+                    label = { Text(stringResource(R.string.book_dialog_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (isValid) onConfirm(name) }),
+                )
+                Text(
+                    text = stringResource(R.string.book_dialog_demo_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(name) }, enabled = isValid) { Text(stringResource(R.string.book_dialog_confirm)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+private const val MAX_NAME_LENGTH = 60
 
 @Composable
 private fun StatusCard(sailing: Sailing, locale: Locale) {
@@ -352,7 +451,7 @@ private fun shareText(sailing: Sailing, locale: Locale): String {
 @Composable
 private fun DelayedPreview() {
     SailwiseTheme {
-        SailingDetailsContent(SailingDetailsUiState.Content(SailingsPreviewData.sailings[1]), onBack = {}, onRetry = {})
+        SailingDetailsContent(SailingDetailsUiState.Content(SailingsPreviewData.sailings[1], canBook = true), onBack = {}, onRetry = {})
     }
 }
 
