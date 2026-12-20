@@ -108,6 +108,21 @@ class SailingSchedulerTest {
     }
 
     @Test
+    fun `status updates apply only to sailings on the feed's own date`() {
+        val delayed = SailingStatus.Delayed(Duration.ofMinutes(25), null)
+        val updates = listOf(StatusUpdate("ist-bur", LocalTime.of(7, 30), delayed))
+        val updatedAt = Instant.parse("2026-12-20T05:00:00Z") // Sunday 08:00 in Istanbul
+
+        val sunday = SailingScheduler.sailingsOn(sunday, listOf(TestData.route()), updates, updatedAt).single()
+        val monday = SailingScheduler.sailingsOn(monday, listOf(TestData.route()), updates, updatedAt).single()
+
+        assertEquals(delayed, sunday.status)
+        assertEquals(updatedAt, sunday.statusUpdatedAt)
+        assertEquals("tomorrow is not affected by today's delay", SailingStatus.OnTime, monday.status)
+        assertEquals(null, monday.statusUpdatedAt)
+    }
+
+    @Test
     fun `no routes produce no sailings`() {
         assertTrue(SailingScheduler.sailingsOn(sunday, emptyList(), emptyList()).isEmpty())
     }
