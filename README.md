@@ -30,11 +30,11 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 |---|---|
 | Language | Kotlin |
 | UI | Jetpack Compose, Material 3 |
-| Architecture | MVVM with unidirectional data flow (MVI-style `UiState`) — *Step 1* |
+| Architecture | MVVM with unidirectional data flow (MVI-style `UiState`) |
 | Networking | Retrofit + kotlinx.serialization — *Step 2* |
 | Persistence | Room (offline-first cache) — *Step 5* |
-| Navigation | Navigation Compose — *Step 1* |
-| DI | Hilt — *Step 1* |
+| Navigation | Navigation Compose (type-safe routes) |
+| DI | Hilt (KSP) |
 | Testing | JUnit, Turbine, MockWebServer, Compose UI tests — *Step 6* |
 | CI | GitHub Actions — *Step 7* |
 | Build | Gradle Kotlin DSL, version catalog |
@@ -42,7 +42,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 ## Roadmap
 
 - [x] **0 · Setup** — Gradle scaffold, Compose, Material 3 theme
-- [ ] **1 · Architecture** — packages, Hilt, Navigation, theme
+- [x] **1 · Architecture** — packages, Hilt, Navigation, theme
 - [ ] **2 · Data layer** — mock API, Retrofit, DTO → domain mapping, repository
 - [ ] **3 · Sailings** — route & sailing list, search and filters
 - [ ] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
