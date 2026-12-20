@@ -4,6 +4,7 @@ import dev.erencansever.sailwise.domain.model.Route
 import dev.erencansever.sailwise.domain.model.Sailing
 import dev.erencansever.sailwise.domain.repository.SailingsRepository
 import dev.erencansever.sailwise.domain.result.DataResult
+import dev.erencansever.sailwise.domain.result.map
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 
@@ -31,4 +32,7 @@ class FakeSailingsRepository : SailingsRepository {
         if (!holdResponses) return defaultResult
         return CompletableDeferred<DataResult<List<Sailing>>>().also { pending[date] = it }.await()
     }
+
+    override suspend fun getSailing(date: LocalDate, sailingId: String): DataResult<Sailing?> =
+        getSailings(date).map { sailings -> sailings.find { it.id == sailingId } }
 }

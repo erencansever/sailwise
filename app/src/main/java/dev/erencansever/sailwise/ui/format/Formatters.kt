@@ -37,6 +37,13 @@ object Formatters {
 
     fun shortDate(date: LocalDate, locale: Locale): String =
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(date)
+
+    fun longDate(date: LocalDate, locale: Locale): String =
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(date)
+
+    /** Localized UTC offset of that moment, e.g. "GMT+3" (handles daylight saving time). */
+    fun utcOffset(dateTime: ZonedDateTime, locale: Locale): String =
+        DateTimeFormatter.ofPattern("O", locale).format(dateTime)
 }
 
 /**

@@ -38,6 +38,31 @@
     <string name="refresh_failed">Couldn\'t refresh. %s</string>
     <string name="action_retry">Try again</string>
 
+    <!-- Sailing details -->
+    <string name="details_title">Sailing</string>
+    <string name="details_status_on_time">On time</string>
+    <string name="details_status_delayed">Delayed by %d min</string>
+    <string name="details_status_cancelled">Cancelled</string>
+    <string name="details_on_time_message">This sailing is expected to depart as scheduled.</string>
+    <string name="details_new_departure">Expected departure: %s</string>
+    <string name="details_cancelled_message">This sailing will not operate. Check other departures on this route.</string>
+    <string name="details_reason">Reason: %s</string>
+    <string name="details_status_updated">Status updated at %s</string>
+    <string name="details_departs">Departs</string>
+    <string name="details_arrives">Arrives</string>
+    <string name="details_crossing">%1$s on %2$s</string>
+    <string name="details_port_line">%1$s · %2$s</string>
+    <string name="details_local_time">Local time (%s)</string>
+    <string name="details_vessel">Vessel</string>
+    <string name="details_duration">Crossing time</string>
+    <string name="details_price">Fares</string>
+    <string name="details_not_found_title">Sailing not found</string>
+    <string name="details_not_found_message">This sailing is no longer in the timetable.</string>
+    <string name="details_error_title">Couldn\'t load this sailing</string>
+    <string name="share_text">%1$s → %2$s\n%3$s\nDeparts %4$s, arrives %5$s (local times)\n%6$s · %7$s\n\nShared from Sailwise</string>
+    <string name="action_share">Share sailing</string>
+    <string name="action_back">Back</string>
+
     <!-- Trips -->
     <string name="trips_empty_title">No trips yet</string>
     <string name="trips_empty_message">Your bookings and boarding passes will appear here, even when you are offline.</string>
