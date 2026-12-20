@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.erencansever.sailwise.R
+import dev.erencansever.sailwise.domain.model.Sailing
 import dev.erencansever.sailwise.domain.result.DataError
 import dev.erencansever.sailwise.ui.components.EmptyState
 import dev.erencansever.sailwise.ui.components.ErrorState
@@ -52,11 +53,12 @@ import java.time.LocalDate
 /** Stateful entry point: wires the ViewModel to the stateless content below. */
 @Composable
 fun SailingsScreen(
+    onSailingClick: (Sailing) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SailingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    SailingsContent(uiState = uiState, onEvent = viewModel::onEvent, modifier = modifier)
+    SailingsContent(uiState = uiState, onEvent = viewModel::onEvent, onSailingClick = onSailingClick, modifier = modifier)
 }
 
 /** Stateless: renders [SailingsUiState] and reports user intents through [onEvent]. */
@@ -66,6 +68,7 @@ internal fun SailingsContent(
     uiState: SailingsUiState,
     onEvent: (SailingsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onSailingClick: (Sailing) -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val transientMessage = uiState.transientError?.let { stringResource(R.string.refresh_failed, errorMessage(it)) }
@@ -98,7 +101,9 @@ internal fun SailingsContent(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(list.sailings, key = { it.id }) { sailing -> SailingCard(sailing) }
+                        items(list.sailings, key = { it.id }) { sailing ->
+                            SailingCard(sailing, onClick = { onSailingClick(sailing) })
+                        }
                     }
                     SailingsListState.NoSailings -> PullableMessage {
                         EmptyState(

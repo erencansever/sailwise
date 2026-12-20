@@ -12,6 +12,10 @@ data object SailingsRoute
 @Serializable
 data object TripsRoute
 
+/** Arguments are plain types: a LocalDate travels as its epoch day. */
+@Serializable
+data class SailingDetailsRoute(val sailingId: String, val epochDay: Long)
+
 /** Destinations shown in the bottom navigation bar. */
 enum class TopLevelDestination(
     val route: Any,

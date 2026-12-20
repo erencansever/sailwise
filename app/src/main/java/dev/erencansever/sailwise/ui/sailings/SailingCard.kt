@@ -36,6 +36,7 @@ import java.util.Locale
 @Composable
 fun SailingCard(
     sailing: Sailing,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     locale: Locale = currentLocale(),
 ) {
@@ -44,6 +45,7 @@ fun SailingCard(
     val isCancelled = status is SailingStatus.Cancelled
 
     ElevatedCard(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}, // read by TalkBack as one item
@@ -195,7 +197,7 @@ fun StatusBadge(status: SailingStatus, modifier: Modifier = Modifier) {
 private fun SailingCardPreview() {
     SailwiseTheme {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SailingsPreviewData.sailings.forEach { SailingCard(it, locale = Locale.UK) }
+            SailingsPreviewData.sailings.forEach { SailingCard(it, onClick = {}, locale = Locale.UK) }
         }
     }
 }

@@ -6,6 +6,8 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import dev.erencansever.sailwise.ui.details.SailingDetailsScreen
 import dev.erencansever.sailwise.ui.sailings.SailingsScreen
 import dev.erencansever.sailwise.ui.trips.TripsScreen
 
@@ -19,8 +21,25 @@ fun SailwiseNavHost(
         startDestination = SailingsRoute,
         modifier = modifier,
     ) {
-        composable<SailingsRoute> { SailingsScreen() }
+        composable<SailingsRoute> {
+            SailingsScreen(
+                onSailingClick = { sailing ->
+                    navController.navigate(
+                        SailingDetailsRoute(
+                            sailingId = sailing.id,
+                            epochDay = sailing.scheduledDeparture.toLocalDate().toEpochDay(),
+                        ),
+                    )
+                },
+            )
+        }
         composable<TripsRoute> { TripsScreen() }
+        composable<SailingDetailsRoute> { backStackEntry ->
+            SailingDetailsScreen(
+                route = backStackEntry.toRoute(),
+                onBack = { navController.navigateUp() },
+            )
+        }
     }
 }
 
