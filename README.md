@@ -14,7 +14,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | Modern architecture (MVVM / MVI) | `SailingsViewModel`: events in (`SailingsEvent`), one immutable `SailingsUiState` out |
 | Android Jetpack & Material Design | Navigation, Room, Lifecycle, Hilt, Material 3 |
 | REST APIs & third-party libraries | Retrofit, OkHttp, kotlinx.serialization, Room, ZXing |
-| Unit & UI testing | `app/src/test`, `app/src/androidTest` — *Step 6* |
+| Unit & UI testing | 63 unit + 20 instrumented tests, 92% line coverage — see [Testing](#testing) |
 | Code review & Git workflow | One feature branch + pull request per step |
 | CI/CD | GitHub Actions — *Step 7* |
 | AI-assisted development | [AI Playbook](docs/ai-playbook.md): prompts, model comparison, AI mistakes caught in review |
@@ -35,7 +35,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | Persistence | Room: API document cache + trips table, exported schema (`app/schemas`) |
 | Navigation | Navigation Compose (type-safe routes) |
 | DI | Hilt (KSP) |
-| Testing | JUnit, kotlinx-coroutines-test, Turbine, MockWebServer, contract tests, instrumented Room tests; Compose UI tests — *Step 6* |
+| Testing | JUnit, coroutines-test, Turbine, MockWebServer, contract tests, Room instrumented tests, Compose UI tests with accessibility checks, Hilt end-to-end test, Kover |
 | CI | GitHub Actions — *Step 7* |
 | Build | Gradle Kotlin DSL, version catalog |
 
@@ -47,7 +47,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 - [x] **3 · Sailings** — route & sailing list, search and filters
 - [x] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
 - [x] **5 · My trips & offline** — Room cache, offline-first repository, QR boarding pass
-- [ ] **6 · Tests** — unit tests and Compose UI tests
+- [x] **6 · Tests** — unit tests and Compose UI tests
 - [ ] **7 · CI** — build, test and lint on every pull request
 - [ ] **8 · AI Playbook & docs** — screenshots, architecture diagram
 - [ ] **9 · Release** — signed release build, Play internal testing
@@ -76,6 +76,18 @@ cd sailwise
 ./gradlew assembleDebug        # build
 ./gradlew testDebugUnitTest    # unit tests
 ```
+
+## Testing
+
+| Layer | What | Where | Run with |
+|---|---|---|---|
+| Unit (JVM) | ViewModels, repositories (MockWebServer), scheduler, search, mappers, QR, mock-API contract | `app/src/test` | `./gradlew testDebugUnitTest` |
+| Instrumented | Room DAOs on real SQLite; Compose UI tests for every screen with **automatic accessibility checks** | `app/src/androidTest` | `./gradlew connectedDebugAndroidTest` |
+| End to end | Real app + navigation + Hilt; repositories replaced via `@TestInstallIn` — book a trip → boarding pass → My trips | `SaveTripJourneyTest` | (same) |
+| Coverage | Kover, generated code and composables excluded; build fails below **85%** | `app/build.gradle.kts` | `./gradlew koverHtmlReportDebug koverVerifyDebug` |
+
+Current coverage (unit tests): **92% of lines**, 76% of branches. Domain 99%, data 98%, UI logic (ViewModels, formatting) 85%.
+Shared fakes live in `app/src/sharedTest` and are used by both test source sets.
 
 ### Running against a local mock API
 

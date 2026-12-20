@@ -21,6 +21,12 @@ How AI tools are used in Sailwise — what works, what doesn't, and how every AI
 
 *Filled in as the project progresses.*
 
+## Verification techniques that work
+
+- **Canary tests for test tooling.** When Compose accessibility checks found *zero* problems, a deliberately broken 10 dp button proved the checks were actually running (`TouchTargetSizeCheck` fired). A silent safety net is only trustworthy once you've seen it catch something.
+- **Scratch tests** to settle "is the code or the test wrong?" before changing app code (#5).
+- **Domain questions** ("what does a real ticket show?") found the two bugs no test could (#9, #13).
+
 ## Caught & corrected
 
 Cases where AI output was wrong or suboptimal, and how it was caught.
@@ -41,6 +47,9 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 | 12 | 5 · Trips & offline | Added `kotlinx-coroutines-test` 1.11 while the app silently resolved coroutines **1.9** through AndroidX | Unit tests passed; **instrumented** tests crashed with `NoSuchMethodError` (app and test APK disagreed) | `kotlinx-coroutines-bom` for app, unit-test and instrumented-test classpaths |
 | 13 | 2 · Data layer (found in 5) | Status entries were keyed by route + time only, so today's 18:30 delay also appeared on **every future** 18:30 sailing | Booking tomorrow's sailing on the emulator showed "Status updated" on a day the feed doesn't describe | Statuses apply only to sailings on the local date of `updated_at`; the Pages workflow re-stamps `updated_at` daily so the demo feed stays "today" |
 | 14 | 5 · Trips & offline | Undo snackbar used the default short duration (4 s) | Manual test: the undo button was gone before I could reach it | `SnackbarDuration.Long` for snackbars with an action |
+| 15 | 6 · Tests | Used APIs that are deprecated in the project's versions (`java.srcDir` in AGP 9, `createComposeRule` v1) — older patterns from training data | Compiler warnings, and with built-in Kotlin the shared test sources were not even compiled | Migrated to `kotlin.directories` and `junit4.v2` rules. Treat warnings as review comments |
+| 16 | 6 · Tests | A Compose test drove a text field with a frozen state, so the field reset and emitted an extra `QueryChanged("")` | The test failed; reasoning about controlled inputs showed the test, not the app, was wrong | The test hosts state and applies `QueryChanged` like the ViewModel |
+| 17 | 6 · Tests | Picked Kover 0.9.9 as "latest" by reading the *last* entries of Maven metadata, which is in publish order, not version order (0.9.10 and 0.9.11 existed) | Android Lint `NewerVersionAvailable` | Updated to 0.9.11; version lookups should sort semantically or simply trust Lint's check |
 
 ## Log
 
@@ -85,3 +94,10 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 - **Lessons:**
   - Different test layers catch different bugs: #12 was invisible to unit tests, #13 was invisible to all tests because the tests encoded the same assumption — again a domain question found it.
   - Run the real app in the real conditions (airplane mode) instead of trusting that "offline-first" code works.
+
+### Step 6 · Tests
+- **AI:** Compose UI tests for every screen, an end-to-end Hilt test with fake repositories (`@TestInstallIn`), automatic accessibility checks, shared test fixtures, Kover coverage with exclusions and an 85% gate.
+- **Verification:** 63 unit tests + 20 instrumented tests on the API 37 emulator; coverage 92% lines (domain 99%, data 98%, UI logic 85%).
+- **Lessons:**
+  - Coverage numbers need curation: the first report (81%) mixed generated code and DI wiring with real logic, and also hid a real gap (`BoardingPassViewModel` had no tests).
+  - Test the *contract* of a stateless composable (state in, events out) with a realistic state holder.
