@@ -18,15 +18,14 @@ import org.junit.Test
 
 class MappersTest {
 
-    private val port = PortDto("TRYNK", "Yenikapı", "Istanbul", "TR")
+    private fun port(timeZone: String = "Europe/Istanbul") = PortDto("TRYNK", "Yenikapı", "Istanbul", "TR", timeZone)
 
     private fun routeDto(timeZone: String = "Europe/Istanbul", days: List<Int> = listOf(1, 7)) = RouteDto(
         id = "ist-bur",
-        origin = port,
-        destination = port,
+        origin = port(timeZone),
+        destination = port(),
         durationMinutes = 105,
         vessel = "MV Marmara Star",
-        timeZone = timeZone,
         departures = listOf(DepartureDto("07:30", days)),
         priceFrom = PriceDto(45000, "TRY"),
     )
@@ -36,7 +35,8 @@ class MappersTest {
         val route = routeDto().toDomain()
 
         assertEquals(Duration.ofMinutes(105), route.duration)
-        assertEquals(ZoneId.of("Europe/Istanbul"), route.zoneId)
+        assertEquals(ZoneId.of("Europe/Istanbul"), route.origin.zoneId)
+        assertEquals(route.origin.zoneId, route.zoneId)
         assertEquals(LocalTime.of(7, 30), route.departures.single().time)
         assertEquals(setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY), route.departures.single().days)
         assertEquals(45000L, route.priceFrom?.amountMinor)

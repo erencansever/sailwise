@@ -5,17 +5,18 @@
       "code": "TRYNK",
       "name": "Yenikapı Ferry Terminal",
       "city": "Istanbul",
-      "country": "TR"
+      "country": "TR",
+      "time_zone": "Europe/Istanbul"
     },
     "destination": {
       "code": "TRGZY",
       "name": "Güzelyalı Ferry Terminal",
       "city": "Bursa",
-      "country": "TR"
+      "country": "TR",
+      "time_zone": "Europe/Istanbul"
     },
     "duration_minutes": 105,
     "vessel": "MV Marmara Star",
-    "time_zone": "Europe/Istanbul",
     "departures": [
       {
         "time": "07:30",
@@ -65,17 +66,18 @@
       "code": "TRYNK",
       "name": "Yenikapı Ferry Terminal",
       "city": "Istanbul",
-      "country": "TR"
+      "country": "TR",
+      "time_zone": "Europe/Istanbul"
     },
     "destination": {
       "code": "TRBDM",
       "name": "Bandırma Ferry Port",
       "city": "Bandırma",
-      "country": "TR"
+      "country": "TR",
+      "time_zone": "Europe/Istanbul"
     },
     "duration_minutes": 150,
     "vessel": "MV Bosphorus Wind",
-    "time_zone": "Europe/Istanbul",
     "departures": [
       {
         "time": "08:00",
@@ -112,17 +114,18 @@
       "code": "TRCES",
       "name": "Çeşme Port",
       "city": "Çeşme",
-      "country": "TR"
+      "country": "TR",
+      "time_zone": "Europe/Istanbul"
     },
     "destination": {
       "code": "GRJKH",
       "name": "Chios Port",
       "city": "Chios",
-      "country": "GR"
+      "country": "GR",
+      "time_zone": "Europe/Athens"
     },
     "duration_minutes": 60,
     "vessel": "MV Aegean Breeze",
-    "time_zone": "Europe/Istanbul",
     "departures": [
       {
         "time": "09:00",
@@ -156,17 +159,18 @@
       "code": "GBDVR",
       "name": "Port of Dover",
       "city": "Dover",
-      "country": "GB"
+      "country": "GB",
+      "time_zone": "Europe/London"
     },
     "destination": {
       "code": "FRCQF",
       "name": "Port of Calais",
       "city": "Calais",
-      "country": "FR"
+      "country": "FR",
+      "time_zone": "Europe/Paris"
     },
     "duration_minutes": 90,
     "vessel": "MV Channel Spirit",
-    "time_zone": "Europe/London",
     "departures": [
       {
         "time": "06:00",
@@ -276,17 +280,18 @@
       "code": "DKCPH",
       "name": "Copenhagen Ferry Terminal",
       "city": "Copenhagen",
-      "country": "DK"
+      "country": "DK",
+      "time_zone": "Europe/Copenhagen"
     },
     "destination": {
       "code": "NOOSL",
       "name": "Oslo Ferry Terminal",
       "city": "Oslo",
-      "country": "NO"
+      "country": "NO",
+      "time_zone": "Europe/Oslo"
     },
     "duration_minutes": 1020,
     "vessel": "MV Nordic Crown",
-    "time_zone": "Europe/Copenhagen",
     "departures": [
       {
         "time": "16:30",
@@ -312,17 +317,18 @@
       "code": "DEKEL",
       "name": "Kiel Ferry Terminal",
       "city": "Kiel",
-      "country": "DE"
+      "country": "DE",
+      "time_zone": "Europe/Berlin"
     },
     "destination": {
       "code": "LTKLJ",
       "name": "Klaipėda Ferry Terminal",
       "city": "Klaipėda",
-      "country": "LT"
+      "country": "LT",
+      "time_zone": "Europe/Vilnius"
     },
     "duration_minutes": 1260,
     "vessel": "MV Baltic Horizon",
-    "time_zone": "Europe/Berlin",
     "departures": [
       {
         "time": "18:00",

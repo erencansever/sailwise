@@ -18,8 +18,11 @@ and apply to that day's sailing.
 
 ## Schemas
 
-**Route** — `departures[].days` uses ISO-8601 weekdays (1 = Monday … 7 = Sunday); `time` is local time in `time_zone`;
-`price_from.amount_minor` is in the currency's minor unit (cents, kuruş…).
+**Route** — `departures[].days` uses ISO-8601 weekdays (1 = Monday … 7 = Sunday); `time` is local time at the
+**origin** port; `price_from.amount_minor` is in the currency's minor unit (cents, kuruş…).
+
+**Port** — every port has its own IANA `time_zone`. Arrival times are shown in the **destination** port's local time,
+as on a ticket: Dover 10:00 + 90 min arrives in Calais at 12:30, not 11:30.
 
 **Status** — `status` is `ON_TIME`, `DELAYED` (with `delay_minutes`) or `CANCELLED`; `reason` is optional.
 Unknown status values are ignored by the app so the API can evolve without breaking older clients.

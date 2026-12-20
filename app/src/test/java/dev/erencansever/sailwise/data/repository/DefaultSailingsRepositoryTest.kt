@@ -32,11 +32,10 @@ class DefaultSailingsRepositoryTest {
     private val routesJson = """
         [{
           "id": "ist-bur",
-          "origin": {"code": "TRYNK", "name": "Yenikapı", "city": "Istanbul", "country": "TR"},
-          "destination": {"code": "TRGZY", "name": "Güzelyalı", "city": "Bursa", "country": "TR"},
+          "origin": {"code": "TRYNK", "name": "Yenikapı", "city": "Istanbul", "country": "TR", "time_zone": "Europe/Istanbul"},
+          "destination": {"code": "TRGZY", "name": "Güzelyalı", "city": "Bursa", "country": "TR", "time_zone": "Europe/Istanbul"},
           "duration_minutes": 105,
           "vessel": "MV Marmara Star",
-          "time_zone": "Europe/Istanbul",
           "departures": [{"time": "07:30", "days": [7]}, {"time": "18:30", "days": [7]}],
           "some_future_field": true
         }]
@@ -90,6 +89,18 @@ class DefaultSailingsRepositoryTest {
         assertEquals(2, sailings.size)
         assertEquals(SailingStatus.OnTime, sailings[0].status)
         assertEquals(SailingStatus.Delayed(Duration.ofMinutes(25), null), sailings[1].status)
+    }
+
+    @Test
+    fun `getSailing finds a sailing by id, or returns null`() = runTest(dispatcher) {
+        serve()
+
+        val found = repository.getSailing(sunday, "ist-bur-20261220-1830")
+        val missing = repository.getSailing(sunday, "ist-bur-20261220-2359")
+
+        assertEquals(SailingStatus.Delayed(Duration.ofMinutes(25), null), (found as DataResult.Success).data?.status)
+        assertEquals(java.time.Instant.parse("2026-12-20T09:00:00Z"), found.data?.statusUpdatedAt)
+        assertEquals(DataResult.Success(null), missing)
     }
 
     @Test

@@ -5,6 +5,7 @@ import dev.erencansever.sailwise.domain.model.SailingStatus
 import dev.erencansever.sailwise.domain.schedule.SailingScheduler
 import dev.erencansever.sailwise.testing.TestData
 import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -12,13 +13,13 @@ class SailingSearchTest {
 
     private val date = LocalDate.of(2026, 12, 20)
     private val cesme = TestData.route(id = "ces-chi").copy(
-        origin = Port("TRCES", "Çeşme Port", "Çeşme", "TR"),
-        destination = Port("GRJKH", "Chios Port", "Chios", "GR"),
+        origin = Port("TRCES", "Çeşme Port", "Çeşme", "TR", ZoneId.of("Europe/Istanbul")),
+        destination = Port("GRJKH", "Chios Port", "Chios", "GR", ZoneId.of("Europe/Athens")),
         vesselName = "MV Aegean Breeze",
     )
     private val kiel = TestData.route(id = "kie-kla").copy(
-        origin = Port("DEKEL", "Kiel Ferry Terminal", "Kiel", "DE"),
-        destination = Port("LTKLJ", "Klaipėda Ferry Terminal", "Klaipėda", "LT"),
+        origin = Port("DEKEL", "Kiel Ferry Terminal", "Kiel", "DE", ZoneId.of("Europe/Berlin")),
+        destination = Port("LTKLJ", "Klaipėda Ferry Terminal", "Klaipėda", "LT", ZoneId.of("Europe/Vilnius")),
     )
     private val bursa = TestData.route(id = "ist-bur") // Istanbul -> Bursa (Güzelyalı)
     private val sailings = SailingScheduler.sailingsOn(date, listOf(cesme, kiel, bursa), emptyList())
