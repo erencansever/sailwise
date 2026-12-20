@@ -1,5 +1,6 @@
 package dev.erencansever.sailwise.ui
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,30 +28,42 @@ import dev.erencansever.sailwise.ui.navigation.navigateToTopLevel
 fun SailwiseApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
-    val currentTopLevel = TopLevelDestination.entries.firstOrNull { destination ->
-        currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
-    } ?: TopLevelDestination.SAILINGS
+    // Null on detail screens: they bring their own top bar (with back) and hide the bottom bar.
+    val currentTopLevel = if (currentDestination == null) {
+        TopLevelDestination.SAILINGS
+    } else {
+        TopLevelDestination.entries.firstOrNull { destination ->
+            currentDestination.hierarchy.any { it.hasRoute(destination.route::class) }
+        }
+    }
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(title = { Text(stringResource(currentTopLevel.labelRes)) })
+            if (currentTopLevel != null) {
+                CenterAlignedTopAppBar(title = { Text(stringResource(currentTopLevel.labelRes)) })
+            }
         },
         bottomBar = {
-            NavigationBar {
-                TopLevelDestination.entries.forEach { destination ->
-                    NavigationBarItem(
-                        selected = destination == currentTopLevel,
-                        onClick = { navController.navigateToTopLevel(destination) },
-                        icon = { Icon(painterResource(destination.iconRes), contentDescription = null) },
-                        label = { Text(stringResource(destination.labelRes)) },
-                    )
+            if (currentTopLevel != null) {
+                NavigationBar {
+                    TopLevelDestination.entries.forEach { destination ->
+                        NavigationBarItem(
+                            selected = destination == currentTopLevel,
+                            onClick = { navController.navigateToTopLevel(destination) },
+                            icon = { Icon(painterResource(destination.iconRes), contentDescription = null) },
+                            label = { Text(stringResource(destination.labelRes)) },
+                        )
+                    }
                 }
             }
         },
     ) { innerPadding ->
         SailwiseNavHost(
             navController = navController,
-            modifier = Modifier.padding(innerPadding),
+            // consumeWindowInsets stops nested Scaffolds (detail screens) from applying system bar insets twice.
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
         )
     }
 }

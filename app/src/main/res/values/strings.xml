@@ -1,11 +1,69 @@
 <resources>
     <string name="app_name">Sailwise</string>
 
+    <!-- Navigation -->
     <string name="nav_sailings">Sailings</string>
     <string name="nav_trips">My trips</string>
 
-    <string name="sailings_empty_title">No sailings yet</string>
-    <string name="sailings_empty_message">Routes and departures will appear here.</string>
+    <!-- Sailings -->
+    <string name="date_today">Today</string>
+    <string name="date_tomorrow">Tomorrow</string>
+    <string name="search_hint">Search port, city or vessel</string>
+    <string name="search_clear">Clear search</string>
+    <string name="filter_hide_cancelled">Hide cancelled</string>
+    <plurals name="sailing_count">
+        <item quantity="one">%d sailing</item>
+        <item quantity="other">%d sailings</item>
+    </plurals>
+    <string name="route_title">%1$s → %2$s</string>
+    <string name="price_from">from %s</string>
+    <string name="next_day_suffix">+%d</string>
+    <string name="status_on_time">On time</string>
+    <string name="status_delayed">+%d min</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="duration_minutes">%d min</string>
+    <string name="duration_hours">%d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="sailings_none_title">No sailings on this day</string>
+    <string name="sailings_none_message">Try another date.</string>
+    <string name="sailings_no_matches_title">No matching sailings</string>
+    <string name="sailings_no_matches_message">Try a different port, city or vessel, or another date.</string>
+    <string name="sailings_no_matches_message_hidden">Try a different search, or show cancelled sailings.</string>
+
+    <!-- Errors -->
+    <string name="error_title">Couldn\'t load sailings</string>
+    <string name="error_network">Check your internet connection and try again.</string>
+    <string name="error_server">The server is having trouble (error %d). Please try again later.</string>
+    <string name="error_parsing">We received data we couldn\'t read. Please try again later.</string>
+    <string name="refresh_failed">Couldn\'t refresh. %s</string>
+    <string name="action_retry">Try again</string>
+
+    <!-- Sailing details -->
+    <string name="details_title">Sailing</string>
+    <string name="details_status_on_time">On time</string>
+    <string name="details_status_delayed">Delayed by %d min</string>
+    <string name="details_status_cancelled">Cancelled</string>
+    <string name="details_on_time_message">This sailing is expected to depart as scheduled.</string>
+    <string name="details_new_departure">Expected departure: %s</string>
+    <string name="details_cancelled_message">This sailing will not operate. Check other departures on this route.</string>
+    <string name="details_reason">Reason: %s</string>
+    <string name="details_status_updated">Status updated at %s</string>
+    <string name="details_departs">Departs</string>
+    <string name="details_arrives">Arrives</string>
+    <string name="details_crossing">%1$s on %2$s</string>
+    <string name="details_port_line">%1$s · %2$s</string>
+    <string name="details_local_time">Local time (%s)</string>
+    <string name="details_vessel">Vessel</string>
+    <string name="details_duration">Crossing time</string>
+    <string name="details_price">Fares</string>
+    <string name="details_not_found_title">Sailing not found</string>
+    <string name="details_not_found_message">This sailing is no longer in the timetable.</string>
+    <string name="details_error_title">Couldn\'t load this sailing</string>
+    <string name="share_text">%1$s → %2$s\n%3$s\nDeparts %4$s, arrives %5$s (local times)\n%6$s · %7$s\n\nShared from Sailwise</string>
+    <string name="action_share">Share sailing</string>
+    <string name="action_back">Back</string>
+
+    <!-- Trips -->
     <string name="trips_empty_title">No trips yet</string>
     <string name="trips_empty_message">Your bookings and boarding passes will appear here, even when you are offline.</string>
 </resources>

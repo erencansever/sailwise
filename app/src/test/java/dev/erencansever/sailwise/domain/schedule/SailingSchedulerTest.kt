@@ -8,8 +8,10 @@ import java.time.DayOfWeek.MONDAY
 import java.time.DayOfWeek.SATURDAY
 import java.time.DayOfWeek.SUNDAY
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -78,6 +80,31 @@ class SailingSchedulerTest {
         val ids = SailingScheduler.sailingsOn(sunday, listOf(london, istanbul), emptyList()).map { it.route.id }
 
         assertEquals(listOf("ist", "dov"), ids)
+    }
+
+    @Test
+    fun `arrival is shown in the destination port's time zone`() {
+        // Dover 10:00 GMT + 90 min = 11:30 GMT = 12:30 in Calais (CET).
+        val doverCalais = TestData.route(id = "dov-cal", durationMinutes = 90).copy(
+            origin = TestData.dover,
+            destination = TestData.calais,
+            departures = listOf(Departure(LocalTime.of(10, 0), setOf(SUNDAY))),
+        )
+
+        val sailing = SailingScheduler.sailingsOn(sunday, listOf(doverCalais), emptyList()).single()
+
+        assertEquals(LocalTime.of(10, 0), sailing.scheduledDeparture.toLocalTime())
+        assertEquals(LocalTime.of(12, 30), sailing.scheduledArrival.toLocalTime())
+        assertEquals(ZoneId.of("Europe/Paris"), sailing.scheduledArrival.zone)
+    }
+
+    @Test
+    fun `status feed timestamp is attached to every sailing`() {
+        val updatedAt = Instant.parse("2026-12-20T09:00:00Z")
+
+        val sailing = SailingScheduler.sailingsOn(sunday, listOf(TestData.route()), emptyList(), updatedAt).single()
+
+        assertEquals(updatedAt, sailing.statusUpdatedAt)
     }
 
     @Test

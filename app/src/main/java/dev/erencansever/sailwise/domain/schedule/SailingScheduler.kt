@@ -4,6 +4,7 @@ import dev.erencansever.sailwise.domain.model.Route
 import dev.erencansever.sailwise.domain.model.Sailing
 import dev.erencansever.sailwise.domain.model.SailingStatus
 import dev.erencansever.sailwise.domain.model.StatusUpdate
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -22,6 +23,7 @@ object SailingScheduler {
         date: LocalDate,
         routes: List<Route>,
         statusUpdates: List<StatusUpdate>,
+        statusUpdatedAt: Instant? = null,
     ): List<Sailing> {
         val statusByKey: Map<Pair<String, LocalTime>, SailingStatus> =
             statusUpdates.associate { (it.routeId to it.departureTime) to it.status }
@@ -36,6 +38,7 @@ object SailingScheduler {
                             route = route,
                             scheduledDeparture = ZonedDateTime.of(date, departure.time, route.zoneId),
                             status = statusByKey[route.id to departure.time] ?: SailingStatus.OnTime,
+                            statusUpdatedAt = statusUpdatedAt,
                         )
                     }
             }

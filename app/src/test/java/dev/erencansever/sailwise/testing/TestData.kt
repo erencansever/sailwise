@@ -9,11 +9,12 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 object TestData {
-    val istanbul = Port("TRYNK", "Yenikapı Ferry Terminal", "Istanbul", "TR")
-    val bursa = Port("TRGZY", "Güzelyalı Ferry Terminal", "Bursa", "TR")
-    val dover = Port("GBDVR", "Port of Dover", "Dover", "GB")
-    val calais = Port("FRCQF", "Port of Calais", "Calais", "FR")
+    val istanbul = Port("TRYNK", "Yenikapı Ferry Terminal", "Istanbul", "TR", ZoneId.of("Europe/Istanbul"))
+    val bursa = Port("TRGZY", "Güzelyalı Ferry Terminal", "Bursa", "TR", ZoneId.of("Europe/Istanbul"))
+    val dover = Port("GBDVR", "Port of Dover", "Dover", "GB", ZoneId.of("Europe/London"))
+    val calais = Port("FRCQF", "Port of Calais", "Calais", "FR", ZoneId.of("Europe/Paris"))
 
+    /** Istanbul -> Bursa by default; [zone] moves both ports into another time zone. */
     fun route(
         id: String = "ist-bur",
         zone: String = "Europe/Istanbul",
@@ -21,11 +22,10 @@ object TestData {
         departures: List<Departure> = listOf(Departure(LocalTime.of(7, 30), DayOfWeek.entries.toSet())),
     ) = Route(
         id = id,
-        origin = istanbul,
-        destination = bursa,
+        origin = istanbul.copy(zoneId = ZoneId.of(zone)),
+        destination = bursa.copy(zoneId = ZoneId.of(zone)),
         duration = Duration.ofMinutes(durationMinutes),
         vesselName = "MV Test",
-        zoneId = ZoneId.of(zone),
         departures = departures,
         priceFrom = null,
     )

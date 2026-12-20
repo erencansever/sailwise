@@ -11,7 +11,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | Skill | Where to find it |
 |---|---|
 | Kotlin & Jetpack Compose | All UI — `app/src/main/java/.../ui` |
-| Modern architecture (MVVM / MVI) | ViewModels + immutable `UiState` — *Step 1–4* |
+| Modern architecture (MVVM / MVI) | `SailingsViewModel`: events in (`SailingsEvent`), one immutable `SailingsUiState` out |
 | Android Jetpack & Material Design | Navigation, Room, Lifecycle, Material 3 — *Step 1–5* |
 | REST APIs & third-party libraries | Retrofit, OkHttp, kotlinx.serialization (`data/remote`); Room — *Step 5* |
 | Unit & UI testing | `app/src/test`, `app/src/androidTest` — *Step 6* |
@@ -44,13 +44,23 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 - [x] **0 · Setup** — Gradle scaffold, Compose, Material 3 theme
 - [x] **1 · Architecture** — packages, Hilt, Navigation, theme
 - [x] **2 · Data layer** — mock API, Retrofit, DTO → domain mapping, repository
-- [ ] **3 · Sailings** — route & sailing list, search and filters
-- [ ] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
+- [x] **3 · Sailings** — route & sailing list, search and filters
+- [x] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
 - [ ] **5 · My trips & offline** — Room cache, offline-first repository, QR boarding pass
 - [ ] **6 · Tests** — unit tests and Compose UI tests
 - [ ] **7 · CI** — build, test and lint on every pull request
 - [ ] **8 · AI Playbook & docs** — screenshots, architecture diagram
 - [ ] **9 · Release** — signed release build, Play internal testing
+
+## Screenshots
+
+| Delays | Cancellations | Dark theme | Errors |
+|---|---|---|---|
+| ![Delayed sailing](docs/screenshots/sailings-delayed.png) | ![Cancelled sailing](docs/screenshots/sailings-cancelled.png) | ![Dark theme](docs/screenshots/sailings-dark.png) | ![Error state](docs/screenshots/sailings-error.png) |
+
+| Details: cancelled | Details: delayed, overnight |
+|---|---|
+| ![Cancelled details](docs/screenshots/details-cancelled.png) | ![Delayed overnight details](docs/screenshots/details-delayed-overnight.png) |
 
 ## Getting started
 
@@ -62,6 +72,18 @@ cd sailwise
 ./gradlew assembleDebug        # build
 ./gradlew testDebugUnitTest    # unit tests
 ```
+
+### Running against a local mock API
+
+Debug builds can point at a local copy of [`mock-api/`](mock-api/README.md), handy for editing data or testing offline:
+
+```bash
+python3 -m http.server 8000 --bind 0.0.0.0 --directory mock-api   # serve the files
+adb reverse tcp:8000 tcp:8000                                      # emulator/device localhost:8000 -> your machine
+./gradlew installDebug -Psailwise.apiBaseUrl=http://localhost:8000/v1/
+```
+
+Cleartext HTTP to `localhost` is allowed in debug builds only (`app/src/debug/res/xml/network_security_config.xml`).
 
 ## License
 

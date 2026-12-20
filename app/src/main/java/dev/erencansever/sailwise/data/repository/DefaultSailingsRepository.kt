@@ -2,6 +2,7 @@ package dev.erencansever.sailwise.data.repository
 
 import dev.erencansever.sailwise.data.mapper.toDomain
 import dev.erencansever.sailwise.data.mapper.toDomainOrNull
+import dev.erencansever.sailwise.data.mapper.updatedAtInstant
 import dev.erencansever.sailwise.data.remote.SailwiseApi
 import dev.erencansever.sailwise.data.safeCall
 import dev.erencansever.sailwise.di.IoDispatcher
@@ -9,6 +10,7 @@ import dev.erencansever.sailwise.domain.model.Route
 import dev.erencansever.sailwise.domain.model.Sailing
 import dev.erencansever.sailwise.domain.repository.SailingsRepository
 import dev.erencansever.sailwise.domain.result.DataResult
+import dev.erencansever.sailwise.domain.result.map
 import dev.erencansever.sailwise.domain.schedule.SailingScheduler
 import java.time.LocalDate
 import javax.inject.Inject
@@ -32,9 +34,18 @@ class DefaultSailingsRepository @Inject constructor(
             // Both requests run in parallel; if either fails, the other is cancelled.
             coroutineScope {
                 val routes = async { api.getRoutes().map { it.toDomain() } }
-                val statuses = async { api.getStatus().sailings.mapNotNull { it.toDomainOrNull() } }
-                SailingScheduler.sailingsOn(date, routes.await(), statuses.await())
+                val status = async { api.getStatus() }
+                val feed = status.await()
+                SailingScheduler.sailingsOn(
+                    date = date,
+                    routes = routes.await(),
+                    statusUpdates = feed.sailings.mapNotNull { it.toDomainOrNull() },
+                    statusUpdatedAt = feed.updatedAtInstant(),
+                )
             }
         }
     }
+
+    override suspend fun getSailing(date: LocalDate, sailingId: String): DataResult<Sailing?> =
+        getSailings(date).map { sailings -> sailings.find { it.id == sailingId } }
 }

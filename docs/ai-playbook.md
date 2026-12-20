@@ -32,6 +32,12 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 | 3 | 1 · Architecture | Followed a lint warning (`ObsoleteSdkInt`) and moved the adaptive icon to `mipmap-anydpi` | Build broke: the icon was dropped from merged resources (`mipmap/ic_launcher not found`) | Reverted to `mipmap-anydpi-v26`; suppressed that one warning for that folder in `lint.xml`, with the reason |
 | 4 | 1 · Architecture | Built a custom color scheme but left Material 3's default (purple-tinted) surfaces | Screenshot review on the emulator — the build and tests could not catch it | Added blue-neutral `background` / `surface` / `surfaceContainer` colors |
 | 5 | 2 · Data layer | Wrote a "dropped connection" test with MockWebServer's `SocketEffect.CloseSocket` plus a custom `Dispatcher` | The test failed: the app reported `Parsing`, not `Network`. A scratch test showed the effect is applied *after* the request is read, so the server sent an empty `200` — the test was wrong, not the app | Simulate an unreachable server by closing it; added a separate test that pins "empty 200 → Parsing" |
+| 6 | 3 · Sailings | Read `Locale.getDefault()` inside composables | Android Lint `NonObservableLocale` (error) | `currentLocale()` reads `LocalConfiguration`, so the UI recomposes when the user changes language |
+| 7 | 3 · Sailings | Set only some Material 3 color roles: cards (`surfaceContainerLow`) and dark-theme chips/badges (`secondaryContainer`) fell back to purple defaults | Screenshot review, light and dark — **same class of bug as #4** | Defined the full surface-container scale and dark secondary containers. Takeaway: when theming, define *every* role a component might use |
+| 8 | 3 · Sailings | "No matches" message suggested "show cancelled sailings" even when none were hidden | Manual testing on the emulator | Message now depends on the filter state |
+| 9 | 2 · Data layer (found in 4) | Modelled one time zone per **route**, so arrivals were shown in the origin's zone: Dover 10:00 + 90 min showed 11:30 instead of 12:30 in Calais | Designing the details screen ("which local time is this?"), not a test — the tests encoded the same wrong assumption | Time zone moved to each **port**; arrivals use the destination's zone; regression test added. The mock API changed in place because nothing is released yet — a public API would need a new version or both fields during migration |
+| 10 | 4 · Details | Read navigation arguments with `SavedStateHandle.toRoute()` inside the ViewModel | Unit tests crashed: `toRoute()` needs Android's `Uri` | Decode the route in the NavHost and pass it with **Hilt assisted injection**; the ViewModel is now plain Kotlin and tested without Robolectric |
+| 11 | 4 · Details | Overnight crossings showed only the arrival *time* on the details screen | Emulator check of Copenhagen → Oslo (17 h) | Arrival date shown when it differs from the departure date |
 
 ## Log
 
@@ -54,3 +60,18 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 - **Lessons:**
   - A failing test is a question, not a verdict: first prove whether the *code* or the *test* is wrong. A 10-line scratch test answered it in a minute.
   - Ask the AI to check its own assumptions about library behaviour (here: when a MockWebServer socket effect fires) instead of trusting the API name.
+
+### Step 3 · Sailings screen
+- **AI:** MVI-style `SailingsViewModel` (events in, one immutable state out), date chips, accent-insensitive search, hide-cancelled filter, pull-to-refresh, status badges, error/empty states, and a debug option to run against a local copy of the mock API.
+- **Verification:** 36 unit tests (incl. a race-condition test: a slow response for an old date must never overwrite a newer selection), `lintDebug` 0 issues, release build, and manual checks on the emulator in light and dark mode: delayed, cancelled, empty, no-match, error and retry.
+- **Lessons:**
+  - Lint knows Compose pitfalls that compile fine. Treat its errors as review comments from a specialist.
+  - Two theming bugs of the same kind (#4, #7) mean the *prompt* was the problem: "use a maritime palette" is vague; "define every Material 3 color role, light and dark" is not.
+  - Debugging the dev setup counts too: the local server listened on IPv6 only and the emulator's `10.0.2.2` route was blocked; `adb reverse` + `localhost` is the robust option and is now documented.
+
+### Step 4 · Sailing details
+- **AI:** Details screen (status, journey with per-port local times, vessel, fares), share sheet, type-safe navigation with assisted injection, `statusUpdatedAt` from the status feed, and the per-port time zone fix.
+- **Verification:** 42 unit tests (new: cross-time-zone arrival, details ViewModel, `getSailing`), `lintDebug` 0 issues, release build, emulator checks: cancelled, delayed + overnight, share text, back navigation keeps the search.
+- **Lessons:**
+  - The most valuable bug this step was in *old* code, and tests didn't catch it because they shared the AI's wrong mental model. Domain review ("what time is shown on a real ticket?") found it.
+  - When a library makes code hard to test, change the design rather than adding heavier test tooling.

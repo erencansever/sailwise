@@ -2,6 +2,7 @@ package dev.erencansever.sailwise.domain.model
 
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -12,9 +13,11 @@ data class Port(
     val name: String,
     val city: String,
     val countryCode: String,
+    /** Local time zone of the port: departures are shown in the origin's, arrivals in the destination's. */
+    val zoneId: ZoneId,
 )
 
-/** A scheduled departure in the weekly timetable, in the route's local time zone. */
+/** A scheduled departure in the weekly timetable, in the origin port's local time. */
 data class Departure(
     val time: LocalTime,
     val days: Set<DayOfWeek>,
@@ -31,10 +34,12 @@ data class Route(
     val destination: Port,
     val duration: Duration,
     val vesselName: String,
-    val zoneId: ZoneId,
     val departures: List<Departure>,
     val priceFrom: Money?,
-)
+) {
+    /** Timetable times are expressed in the origin port's time zone. */
+    val zoneId: ZoneId get() = origin.zoneId
+}
 
 sealed interface SailingStatus {
     data object OnTime : SailingStatus
@@ -55,8 +60,11 @@ data class Sailing(
     val route: Route,
     val scheduledDeparture: ZonedDateTime,
     val status: SailingStatus,
+    /** When the live status feed was last updated; null if unknown. */
+    val statusUpdatedAt: Instant? = null,
 ) {
-    val scheduledArrival: ZonedDateTime get() = scheduledDeparture.plus(route.duration)
+    /** In the destination port's local time. */
+    val scheduledArrival: ZonedDateTime get() = arrivalAfter(scheduledDeparture)
 
     /** Departure time passengers should expect, including any announced delay. */
     val expectedDeparture: ZonedDateTime
@@ -64,4 +72,10 @@ data class Sailing(
             is SailingStatus.Delayed -> scheduledDeparture.plus(status.delay)
             else -> scheduledDeparture
         }
+
+    /** Arrival time passengers should expect, including any announced delay, in the destination's local time. */
+    val expectedArrival: ZonedDateTime get() = arrivalAfter(expectedDeparture)
+
+    private fun arrivalAfter(departure: ZonedDateTime): ZonedDateTime =
+        departure.plus(route.duration).withZoneSameInstant(route.destination.zoneId)
 }

@@ -11,6 +11,7 @@ data class PortDto(
     val name: String,
     val city: String,
     val country: String,
+    @SerialName("time_zone") val timeZone: String,
 )
 
 @Serializable
@@ -32,7 +33,6 @@ data class RouteDto(
     val destination: PortDto,
     @SerialName("duration_minutes") val durationMinutes: Long,
     val vessel: String,
-    @SerialName("time_zone") val timeZone: String,
     val departures: List<DepartureDto>,
     @SerialName("price_from") val priceFrom: PriceDto? = null,
 )
