@@ -45,7 +45,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 - [x] **1 · Architecture** — packages, Hilt, Navigation, theme
 - [x] **2 · Data layer** — mock API, Retrofit, DTO → domain mapping, repository
 - [x] **3 · Sailings** — route & sailing list, search and filters
-- [ ] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
+- [x] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
 - [ ] **5 · My trips & offline** — Room cache, offline-first repository, QR boarding pass
 - [ ] **6 · Tests** — unit tests and Compose UI tests
 - [ ] **7 · CI** — build, test and lint on every pull request
@@ -57,6 +57,10 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | Delays | Cancellations | Dark theme | Errors |
 |---|---|---|---|
 | ![Delayed sailing](docs/screenshots/sailings-delayed.png) | ![Cancelled sailing](docs/screenshots/sailings-cancelled.png) | ![Dark theme](docs/screenshots/sailings-dark.png) | ![Error state](docs/screenshots/sailings-error.png) |
+
+| Details: cancelled | Details: delayed, overnight |
+|---|---|
+| ![Cancelled details](docs/screenshots/details-cancelled.png) | ![Delayed overnight details](docs/screenshots/details-delayed-overnight.png) |
 
 ## Getting started
 
