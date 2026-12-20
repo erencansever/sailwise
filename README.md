@@ -13,7 +13,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | Kotlin & Jetpack Compose | All UI — `app/src/main/java/.../ui` |
 | Modern architecture (MVVM / MVI) | ViewModels + immutable `UiState` — *Step 1–4* |
 | Android Jetpack & Material Design | Navigation, Room, Lifecycle, Material 3 — *Step 1–5* |
-| REST APIs & third-party libraries | Retrofit, kotlinx.serialization, Room — *Step 2, 5* |
+| REST APIs & third-party libraries | Retrofit, OkHttp, kotlinx.serialization (`data/remote`); Room — *Step 5* |
 | Unit & UI testing | `app/src/test`, `app/src/androidTest` — *Step 6* |
 | Code review & Git workflow | One feature branch + pull request per step |
 | CI/CD | GitHub Actions — *Step 7* |
@@ -30,20 +30,20 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 |---|---|
 | Language | Kotlin |
 | UI | Jetpack Compose, Material 3 |
-| Architecture | MVVM with unidirectional data flow (MVI-style `UiState`) — *Step 1* |
-| Networking | Retrofit + kotlinx.serialization — *Step 2* |
+| Architecture | MVVM with unidirectional data flow (MVI-style `UiState`) |
+| Networking | Retrofit + OkHttp + kotlinx.serialization, [static mock API](mock-api/README.md) on GitHub Pages |
 | Persistence | Room (offline-first cache) — *Step 5* |
-| Navigation | Navigation Compose — *Step 1* |
-| DI | Hilt — *Step 1* |
-| Testing | JUnit, Turbine, MockWebServer, Compose UI tests — *Step 6* |
+| Navigation | Navigation Compose (type-safe routes) |
+| DI | Hilt (KSP) |
+| Testing | JUnit, kotlinx-coroutines-test, MockWebServer, contract tests; Compose UI tests — *Step 6* |
 | CI | GitHub Actions — *Step 7* |
 | Build | Gradle Kotlin DSL, version catalog |
 
 ## Roadmap
 
 - [x] **0 · Setup** — Gradle scaffold, Compose, Material 3 theme
-- [ ] **1 · Architecture** — packages, Hilt, Navigation, theme
-- [ ] **2 · Data layer** — mock API, Retrofit, DTO → domain mapping, repository
+- [x] **1 · Architecture** — packages, Hilt, Navigation, theme
+- [x] **2 · Data layer** — mock API, Retrofit, DTO → domain mapping, repository
 - [ ] **3 · Sailings** — route & sailing list, search and filters
 - [ ] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
 - [ ] **5 · My trips & offline** — Room cache, offline-first repository, QR boarding pass

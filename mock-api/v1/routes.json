@@ -1,0 +1,341 @@
+[
+  {
+    "id": "ist-bur",
+    "origin": {
+      "code": "TRYNK",
+      "name": "Yenikapı Ferry Terminal",
+      "city": "Istanbul",
+      "country": "TR"
+    },
+    "destination": {
+      "code": "TRGZY",
+      "name": "Güzelyalı Ferry Terminal",
+      "city": "Bursa",
+      "country": "TR"
+    },
+    "duration_minutes": 105,
+    "vessel": "MV Marmara Star",
+    "time_zone": "Europe/Istanbul",
+    "departures": [
+      {
+        "time": "07:30",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "12:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "18:30",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "price_from": {
+      "amount_minor": 45000,
+      "currency": "TRY"
+    }
+  },
+  {
+    "id": "ist-ban",
+    "origin": {
+      "code": "TRYNK",
+      "name": "Yenikapı Ferry Terminal",
+      "city": "Istanbul",
+      "country": "TR"
+    },
+    "destination": {
+      "code": "TRBDM",
+      "name": "Bandırma Ferry Port",
+      "city": "Bandırma",
+      "country": "TR"
+    },
+    "duration_minutes": 150,
+    "vessel": "MV Bosphorus Wind",
+    "time_zone": "Europe/Istanbul",
+    "departures": [
+      {
+        "time": "08:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "17:30",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7
+        ]
+      }
+    ],
+    "price_from": {
+      "amount_minor": 52000,
+      "currency": "TRY"
+    }
+  },
+  {
+    "id": "ces-chi",
+    "origin": {
+      "code": "TRCES",
+      "name": "Çeşme Port",
+      "city": "Çeşme",
+      "country": "TR"
+    },
+    "destination": {
+      "code": "GRJKH",
+      "name": "Chios Port",
+      "city": "Chios",
+      "country": "GR"
+    },
+    "duration_minutes": 60,
+    "vessel": "MV Aegean Breeze",
+    "time_zone": "Europe/Istanbul",
+    "departures": [
+      {
+        "time": "09:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "18:00",
+        "days": [
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "price_from": {
+      "amount_minor": 3500,
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "dov-cal",
+    "origin": {
+      "code": "GBDVR",
+      "name": "Port of Dover",
+      "city": "Dover",
+      "country": "GB"
+    },
+    "destination": {
+      "code": "FRCQF",
+      "name": "Port of Calais",
+      "city": "Calais",
+      "country": "FR"
+    },
+    "duration_minutes": 90,
+    "vessel": "MV Channel Spirit",
+    "time_zone": "Europe/London",
+    "departures": [
+      {
+        "time": "06:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "08:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "10:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "12:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "14:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "16:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "18:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "time": "20:00",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "price_from": {
+      "amount_minor": 4900,
+      "currency": "GBP"
+    }
+  },
+  {
+    "id": "cph-osl",
+    "origin": {
+      "code": "DKCPH",
+      "name": "Copenhagen Ferry Terminal",
+      "city": "Copenhagen",
+      "country": "DK"
+    },
+    "destination": {
+      "code": "NOOSL",
+      "name": "Oslo Ferry Terminal",
+      "city": "Oslo",
+      "country": "NO"
+    },
+    "duration_minutes": 1020,
+    "vessel": "MV Nordic Crown",
+    "time_zone": "Europe/Copenhagen",
+    "departures": [
+      {
+        "time": "16:30",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "price_from": {
+      "amount_minor": 12900,
+      "currency": "EUR"
+    }
+  },
+  {
+    "id": "kie-kla",
+    "origin": {
+      "code": "DEKEL",
+      "name": "Kiel Ferry Terminal",
+      "city": "Kiel",
+      "country": "DE"
+    },
+    "destination": {
+      "code": "LTKLJ",
+      "name": "Klaipėda Ferry Terminal",
+      "city": "Klaipėda",
+      "country": "LT"
+    },
+    "duration_minutes": 1260,
+    "vessel": "MV Baltic Horizon",
+    "time_zone": "Europe/Berlin",
+    "departures": [
+      {
+        "time": "18:00",
+        "days": [
+          2,
+          4,
+          6
+        ]
+      }
+    ],
+    "price_from": {
+      "amount_minor": 8900,
+      "currency": "EUR"
+    }
+  }
+]

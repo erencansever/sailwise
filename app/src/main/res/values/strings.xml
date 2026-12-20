@@ -1,5 +1,11 @@
 <resources>
     <string name="app_name">Sailwise</string>
-    <string name="welcome_title">Sailwise</string>
-    <string name="welcome_subtitle">Your ferry trip companion</string>
+
+    <string name="nav_sailings">Sailings</string>
+    <string name="nav_trips">My trips</string>
+
+    <string name="sailings_empty_title">No sailings yet</string>
+    <string name="sailings_empty_message">Routes and departures will appear here.</string>
+    <string name="trips_empty_title">No trips yet</string>
+    <string name="trips_empty_message">Your bookings and boarding passes will appear here, even when you are offline.</string>
 </resources>

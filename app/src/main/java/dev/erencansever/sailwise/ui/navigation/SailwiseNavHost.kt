@@ -1,0 +1,37 @@
+package dev.erencansever.sailwise.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import dev.erencansever.sailwise.ui.sailings.SailingsScreen
+import dev.erencansever.sailwise.ui.trips.TripsScreen
+
+@Composable
+fun SailwiseNavHost(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = SailingsRoute,
+        modifier = modifier,
+    ) {
+        composable<SailingsRoute> { SailingsScreen() }
+        composable<TripsRoute> { TripsScreen() }
+    }
+}
+
+/**
+ * Switches tabs without growing the back stack: each tab keeps its own state
+ * and pressing back from any tab returns to the start destination.
+ */
+fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Lint suggests merging mipmap-anydpi-v26 into mipmap-anydpi (minSdk is 26), but with
+         AGP 9.5.3 the adaptive icon is then dropped from the merged resources and linking fails.
+         See docs/ai-playbook.md (#3). -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

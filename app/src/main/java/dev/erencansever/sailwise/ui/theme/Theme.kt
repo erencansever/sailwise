@@ -8,25 +8,34 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-
-// Maritime palette: deep navy primary, sea-teal secondary.
-private val Navy = Color(0xFF0B3D6E)
-private val NavyLight = Color(0xFF9CCAFF)
-private val SeaTeal = Color(0xFF00696E)
-private val SeaTealLight = Color(0xFF4FD8DE)
 
 private val LightColors = lightColorScheme(
     primary = Navy,
+    primaryContainer = NavyContainer,
+    onPrimaryContainer = OnNavyContainer,
     secondary = SeaTeal,
+    secondaryContainer = SeaTealContainer,
+    tertiary = SignalOrange,
+    background = SurfaceLight,
+    surface = SurfaceLight,
+    surfaceContainer = SurfaceContainerLight,
 )
 
 private val DarkColors = darkColorScheme(
     primary = NavyLight,
+    primaryContainer = NavyDarkContainer,
     secondary = SeaTealLight,
+    tertiary = SignalOrangeLight,
+    background = SurfaceDark,
+    surface = SurfaceDark,
+    surfaceContainer = SurfaceContainerDark,
 )
 
+/**
+ * Brand colors by default. Dynamic (wallpaper-based) color is opt-in, so the
+ * maritime identity stays consistent across devices.
+ */
 @Composable
 fun SailwiseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -44,6 +53,7 @@ fun SailwiseTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = SailwiseTypography,
         content = content,
     )
 }
