@@ -64,4 +64,7 @@ data class Sailing(
             is SailingStatus.Delayed -> scheduledDeparture.plus(status.delay)
             else -> scheduledDeparture
         }
+
+    /** Arrival time passengers should expect, including any announced delay. */
+    val expectedArrival: ZonedDateTime get() = expectedDeparture.plus(route.duration)
 }
