@@ -79,3 +79,30 @@ data class Sailing(
     private fun arrivalAfter(departure: ZonedDateTime): ZonedDateTime =
         departure.plus(route.duration).withZoneSameInstant(route.destination.zoneId)
 }
+
+/** Sailings for a date, and whether they came from the offline cache. */
+data class SailingsSnapshot(
+    val sailings: List<Sailing>,
+    /** When the cached data was fetched; null if it is fresh from the network. */
+    val cachedAt: Instant? = null,
+)
+
+/**
+ * A trip saved by the user. Holds its own copy of the sailing's details so that
+ * the boarding pass works offline, even if the timetable is not cached.
+ */
+data class Trip(
+    val bookingReference: String,
+    val passengerName: String,
+    val sailingId: String,
+    val origin: Port,
+    val destination: Port,
+    val vesselName: String,
+    /** Scheduled departure, in the origin port's local time. */
+    val departure: ZonedDateTime,
+    val duration: Duration,
+    val bookedAt: Instant,
+) {
+    /** Scheduled arrival, in the destination port's local time. */
+    val arrival: ZonedDateTime get() = departure.plus(duration).withZoneSameInstant(destination.zoneId)
+}

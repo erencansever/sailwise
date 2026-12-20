@@ -1,0 +1,168 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "3f18801ec563b979adcf96b0654185fd",
+    "entities": [
+      {
+        "tableName": "cached_documents",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`key` TEXT NOT NULL, `body` TEXT NOT NULL, `fetched_at_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`key`))",
+        "fields": [
+          {
+            "fieldPath": "key",
+            "columnName": "key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "body",
+            "columnName": "body",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fetchedAtEpochMillis",
+            "columnName": "fetched_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "key"
+          ]
+        }
+      },
+      {
+        "tableName": "trips",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`booking_reference` TEXT NOT NULL, `passenger_name` TEXT NOT NULL, `sailing_id` TEXT NOT NULL, `vessel_name` TEXT NOT NULL, `departure_epoch_second` INTEGER NOT NULL, `duration_minutes` INTEGER NOT NULL, `booked_at_epoch_millis` INTEGER NOT NULL, `origin_code` TEXT NOT NULL, `origin_name` TEXT NOT NULL, `origin_city` TEXT NOT NULL, `origin_country_code` TEXT NOT NULL, `origin_time_zone` TEXT NOT NULL, `destination_code` TEXT NOT NULL, `destination_name` TEXT NOT NULL, `destination_city` TEXT NOT NULL, `destination_country_code` TEXT NOT NULL, `destination_time_zone` TEXT NOT NULL, PRIMARY KEY(`booking_reference`))",
+        "fields": [
+          {
+            "fieldPath": "bookingReference",
+            "columnName": "booking_reference",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "passengerName",
+            "columnName": "passenger_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sailingId",
+            "columnName": "sailing_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vesselName",
+            "columnName": "vessel_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "departureEpochSecond",
+            "columnName": "departure_epoch_second",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationMinutes",
+            "columnName": "duration_minutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bookedAtEpochMillis",
+            "columnName": "booked_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origin.code",
+            "columnName": "origin_code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origin.name",
+            "columnName": "origin_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origin.city",
+            "columnName": "origin_city",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origin.countryCode",
+            "columnName": "origin_country_code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origin.timeZone",
+            "columnName": "origin_time_zone",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "destination.code",
+            "columnName": "destination_code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "destination.name",
+            "columnName": "destination_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "destination.city",
+            "columnName": "destination_city",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "destination.countryCode",
+            "columnName": "destination_country_code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "destination.timeZone",
+            "columnName": "destination_time_zone",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "booking_reference"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_trips_sailing_id",
+            "unique": true,
+            "columnNames": [
+              "sailing_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_trips_sailing_id` ON `${TABLE_NAME}` (`sailing_id`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3f18801ec563b979adcf96b0654185fd')"
+    ]
+  }
+}
