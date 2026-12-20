@@ -1,13 +1,17 @@
 package dev.erencansever.sailwise.ui.sailings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,6 +27,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.erencansever.sailwise.R
 import dev.erencansever.sailwise.domain.model.Sailing
 import dev.erencansever.sailwise.domain.model.SailingStatus
@@ -67,17 +72,18 @@ fun SailingCard(
                 StatusBadge(status)
             }
 
+            // Both time blocks share the width equally and the duration never wraps, so the layout holds
+            // on narrow (320 dp) screens: long port names ellipsize instead of squeezing the middle.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TimeBlock(
                     expected = Formatters.time(sailing.expectedDeparture, locale),
                     scheduled = Formatters.time(sailing.scheduledDeparture, locale).takeIf { status is SailingStatus.Delayed },
                     caption = route.origin.name,
                     isCancelled = isCancelled,
+                    modifier = Modifier.weight(1f),
                 )
                 Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -85,8 +91,10 @@ fun SailingCard(
                         text = formatDuration(route.duration),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(Modifier.width(40.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
                 val daysLater = ChronoUnit.DAYS.between(
                     sailing.expectedDeparture.toLocalDate(),
@@ -99,6 +107,7 @@ fun SailingCard(
                     caption = route.destination.name,
                     isCancelled = isCancelled,
                     alignEnd = true,
+                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -140,9 +149,10 @@ private fun TimeBlock(
     scheduled: String?,
     caption: String,
     isCancelled: Boolean,
+    modifier: Modifier = Modifier,
     alignEnd: Boolean = false,
 ) {
-    Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
+    Column(modifier, horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
         if (scheduled != null) {
             Text(
                 text = scheduled,
@@ -151,12 +161,17 @@ private fun TimeBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
+        // Shrinks (down to 16 sp) instead of clipping when "10:30 AM +1" does not fit a narrow card.
+        val timeColor = if (scheduled != null) MaterialTheme.colorScheme.tertiary else LocalContentColor.current
+        BasicText(
             text = expected,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            textDecoration = if (isCancelled) TextDecoration.LineThrough else null,
-            color = if (scheduled != null) MaterialTheme.colorScheme.tertiary else Color.Unspecified,
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.SemiBold,
+                textDecoration = if (isCancelled) TextDecoration.LineThrough else null,
+            ),
+            color = { timeColor },
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 24.sp, stepSize = 1.sp),
         )
         Text(
             text = caption,
