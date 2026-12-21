@@ -26,7 +26,8 @@ as on a ticket: Dover 10:00 + 90 min arrives in Calais at 12:30, not 11:30.
 
 **Status** — `status` is `ON_TIME`, `DELAYED` (with `delay_minutes`) or `CANCELLED`; `reason` is optional.
 Entries apply only to sailings departing on the **local date of `updated_at`** at the route's origin. The deploy
-workflow re-stamps `updated_at` every day, so the published feed always describes today. (The file in the repo keeps
+workflow re-stamps `updated_at` every 6 hours, so the published feed always describes today. (GitHub disables
+scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab if that happens.) (The file in the repo keeps
 a fixed date: when serving it locally, statuses apply to that date.)
 Unknown status values are ignored by the app so the API can evolve without breaking older clients.
 

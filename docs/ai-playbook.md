@@ -2,6 +2,21 @@
 
 How AI tools are used in Sailwise — what works, what doesn't, and how every AI contribution is verified before it lands in `main`.
 
+## At a glance
+
+Sailwise was built in 9 steps with an AI coding agent writing most of the code, running the build, the tests and the emulator, and opening one pull request per step; I reviewed and merged every PR. Along the way **20 AI mistakes** were caught before they reached `main`. How they were caught says more than the number:
+
+| Caught by | Count | Entries |
+|---|---:|---|
+| Build or compiler | 4 | #1, #2, #3, #15 |
+| Android Lint | 2 | #6, #17 |
+| Automated tests and CI | 6 | #5, #10, #12, #16, #18, #19 |
+| Looking at the running app | 5 | #4, #7, #8, #11, #14 |
+| Domain reasoning ("what would a real ticket show?") | 2 | #9, #13 |
+| Checking production | 1 | #20 |
+
+**8 of 20 were invisible to every automated check.** Tools catch what is *inconsistent*; only a person who understands the product catches what is *wrong but consistent*. The two most serious bugs (#9 and #13: wrong arrival time zones, delays leaking into future days) had passing tests, because the tests encoded the same wrong assumption as the code.
+
 ## Principles
 
 1. **AI drafts, I decide.** AI output is a proposal. Nothing is merged until I have read it, understood it and can explain it.
@@ -13,13 +28,23 @@ How AI tools are used in Sailwise — what works, what doesn't, and how every AI
 
 | Tool | Used for |
 |---|---|
-| Claude (Anthropic) | Project scaffolding, code generation, refactoring, test drafting, docs |
-
-*More tools and a side-by-side model comparison are added in Step 8.*
+| Claude (Anthropic), as an agent with a terminal | Writing code and tests, running Gradle, the emulator and `adb`, reading CI logs, opening PRs |
+| Android Lint, Kover, Accessibility Test Framework | Independent, non-AI checks on the AI's output |
+| GitHub Actions | The same checks on a different machine and a different device on every PR |
 
 ## Prompt patterns that work
 
-*Filled in as the project progresses.*
+Each pattern comes from a mistake above; the "instead of" column is the kind of prompt that produced it.
+
+| Pattern | Instead of | Learned from |
+|---|---|---|
+| **"Look up the current stable version in the repository, then prove it with a build."** | "Use the latest version of X" (answers from training data) | #1, #2, #17 |
+| **Name every requirement that has a default.** "Define *every* Material 3 color role for light *and* dark." | "Use a maritime palette" | #4, #7 |
+| **State the testability constraint up front.** "The ViewModel must be unit-testable on the JVM, without Robolectric." | Fixing it after the tests crash | #10 |
+| **Ask a domain question before a design.** "Which local time does a ferry ticket print for the arrival?" | "Add arrival times" | #9, #13 |
+| **Diagnose before fixing.** "Is the code or the test wrong? Prove it with the smallest scratch test." | "The test fails, fix it" | #5, #16 |
+| **Reproduce the failing environment first.** "CI uses a 320×640 mdpi emulator: reproduce that locally, then change code." | Changing code until CI is green | #18, #19 |
+| **Put the definition of done in the prompt.** "Done = build + unit tests + lint 0 + screenshot in light and dark + small screen." | "Implement the screen" | #4, #7, #8, #19 |
 
 ## Verification techniques that work
 
@@ -52,6 +77,7 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 | 17 | 6 · Tests | Picked Kover 0.9.9 as "latest" by reading the *last* entries of Maven metadata, which is in publish order, not version order (0.9.10 and 0.9.11 existed) | Android Lint `NewerVersionAvailable` | Updated to 0.9.11; version lookups should sort semantically or simply trust Lint's check |
 | 18 | 7 · CI | A UI test assumed every card fits on screen (`assertIsDisplayed` on the 3rd card) | CI's emulator (320×640, mdpi) is smaller than the local one | Scroll the list (by test tag) to each item before asserting; reproduced CI's screen locally with `adb shell wm size/density` |
 | 19 | 3 · Sailings (found in 7) | The sailing card was designed and reviewed only on a large phone: on a 320 dp screen the duration wrapped letter by letter, port names overlapped, times clipped, and the search hint wrapped to two lines | CI's accessibility check flagged a 32 dp touch target on the small screen; reproducing it locally revealed the broken layout ([before](screenshots/narrow-before.png) / [after](screenshots/narrow-after.png)) | Equal-weight time columns, non-wrapping duration, ellipsized port names and hint, `TextAutoSize` for times. All tests now run at two screen sizes |
+| 20 | 5 · Trips & offline (found in 8) | Relied on a single daily `schedule` trigger to keep the demo status feed on "today" | Checking the live API the next morning: the scheduled run had never fired, so the app showed no delays | Runs every 6 hours; documented that GitHub may drop scheduled runs and disables them after 60 days of inactivity |
 
 ## Log
 
@@ -113,3 +139,8 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 - **Lessons:**
   - CI is not just "running the same tests elsewhere": a different device is a new test case.
   - When CI fails and local passes, reproduce CI's conditions locally before changing anything.
+
+### Step 8 · Documentation
+- **AI:** Final README with an architecture diagram, [architecture decisions](architecture.md), this summary and the prompt patterns distilled from the log.
+- **Verification:** Checked the live API the morning after release, which found #20. Every number in the docs (tests, coverage, mistakes) was recounted from the reports and this table.
+- **Lesson:** "Deployed" is not "working". Look at production the next day.
