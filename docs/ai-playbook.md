@@ -50,6 +50,8 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 | 15 | 6 · Tests | Used APIs that are deprecated in the project's versions (`java.srcDir` in AGP 9, `createComposeRule` v1) — older patterns from training data | Compiler warnings, and with built-in Kotlin the shared test sources were not even compiled | Migrated to `kotlin.directories` and `junit4.v2` rules. Treat warnings as review comments |
 | 16 | 6 · Tests | A Compose test drove a text field with a frozen state, so the field reset and emitted an extra `QueryChanged("")` | The test failed; reasoning about controlled inputs showed the test, not the app, was wrong | The test hosts state and applies `QueryChanged` like the ViewModel |
 | 17 | 6 · Tests | Picked Kover 0.9.9 as "latest" by reading the *last* entries of Maven metadata, which is in publish order, not version order (0.9.10 and 0.9.11 existed) | Android Lint `NewerVersionAvailable` | Updated to 0.9.11; version lookups should sort semantically or simply trust Lint's check |
+| 18 | 7 · CI | A UI test assumed every card fits on screen (`assertIsDisplayed` on the 3rd card) | CI's emulator (320×640, mdpi) is smaller than the local one | Scroll the list (by test tag) to each item before asserting; reproduced CI's screen locally with `adb shell wm size/density` |
+| 19 | 3 · Sailings (found in 7) | The sailing card was designed and reviewed only on a large phone: on a 320 dp screen the duration wrapped letter by letter, port names overlapped, times clipped, and the search hint wrapped to two lines | CI's accessibility check flagged a 32 dp touch target on the small screen; reproducing it locally revealed the broken layout ([before](screenshots/narrow-before.png) / [after](screenshots/narrow-after.png)) | Equal-weight time columns, non-wrapping duration, ellipsized port names and hint, `TextAutoSize` for times. All tests now run at two screen sizes |
 
 ## Log
 
@@ -101,3 +103,13 @@ Cases where AI output was wrong or suboptimal, and how it was caught.
 - **Lessons:**
   - Coverage numbers need curation: the first report (81%) mixed generated code and DI wiring with real logic, and also hid a real gap (`BoardingPassViewModel` had no tests).
   - Test the *contract* of a stateless composable (state in, events out) with a realistic state holder.
+
+### Step 7 · CI
+- **AI:** GitHub Actions with two parallel jobs (JVM checks with an 85% coverage gate, lint and R8 release build; instrumented tests on an API 35 emulator), job summary, artifacts, README badge.
+- **Verification:** the PR itself. The first runs failed for three different reasons, each worth knowing:
+  1. A **transient** plugin resolution error on the runner (the artifact exists on Maven Central and the Plugin Portal; a re-run passed). Don't "fix" flaky infrastructure by changing code.
+  2. A UI test that depended on screen size (#18).
+  3. A real layout bug on small screens (#19) — the most valuable result of adding CI.
+- **Lessons:**
+  - CI is not just "running the same tests elsewhere": a different device is a new test case.
+  - When CI fails and local passes, reproduce CI's conditions locally before changing anything.

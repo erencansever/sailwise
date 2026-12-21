@@ -1,5 +1,7 @@
 # Sailwise ⛴️
 
+[![Android CI](https://github.com/erencansever/sailwise/actions/workflows/android-ci.yml/badge.svg)](https://github.com/erencansever/sailwise/actions/workflows/android-ci.yml)
+
 A ferry trip companion for Android: browse routes and sailings, follow delays in real time, save trips, and keep your boarding pass available **offline** — because there is rarely good signal at sea.
 
 Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focus on **AI-assisted development done responsibly**: every AI contribution is reviewed, verified and documented in the [AI Playbook](docs/ai-playbook.md).
@@ -16,7 +18,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | REST APIs & third-party libraries | Retrofit, OkHttp, kotlinx.serialization, Room, ZXing |
 | Unit & UI testing | 63 unit + 20 instrumented tests, 92% line coverage — see [Testing](#testing) |
 | Code review & Git workflow | One feature branch + pull request per step |
-| CI/CD | GitHub Actions — *Step 7* |
+| CI/CD | [`android-ci.yml`](.github/workflows/android-ci.yml) on every PR; [`mock-api-pages.yml`](.github/workflows/mock-api-pages.yml) deploys the API |
 | AI-assisted development | [AI Playbook](docs/ai-playbook.md): prompts, model comparison, AI mistakes caught in review |
 | Debugging & profiling | Notes in the AI Playbook and PRs — *Step 8* |
 
@@ -36,7 +38,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 | Navigation | Navigation Compose (type-safe routes) |
 | DI | Hilt (KSP) |
 | Testing | JUnit, coroutines-test, Turbine, MockWebServer, contract tests, Room instrumented tests, Compose UI tests with accessibility checks, Hilt end-to-end test, Kover |
-| CI | GitHub Actions — *Step 7* |
+| CI | GitHub Actions: unit tests, 85% coverage gate, lint, release build, instrumented tests on an emulator |
 | Build | Gradle Kotlin DSL, version catalog |
 
 ## Roadmap
@@ -48,7 +50,7 @@ Built with Kotlin and Jetpack Compose as a portfolio project, with a strong focu
 - [x] **4 · Sailing details** — delay/cancellation status, loading/error/empty states
 - [x] **5 · My trips & offline** — Room cache, offline-first repository, QR boarding pass
 - [x] **6 · Tests** — unit tests and Compose UI tests
-- [ ] **7 · CI** — build, test and lint on every pull request
+- [x] **7 · CI** — build, test and lint on every pull request
 - [ ] **8 · AI Playbook & docs** — screenshots, architecture diagram
 - [ ] **9 · Release** — signed release build, Play internal testing
 

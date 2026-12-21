@@ -6,8 +6,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -77,21 +80,26 @@ class SailingsContentTest {
 
     private val sailings = SailingsPreviewData.sailings
 
+    /** Scrolls the sailings list to the item showing [text]: on small screens not every card fits. */
+    private fun scrollListTo(text: String) =
+        composeRule.onNodeWithTag(SailingsTestTags.LIST).performScrollToNode(hasText(text))
+
     @Test
     fun showsEachSailingWithItsStatus() {
         show(SailingsListState.Content(sailings))
 
-        composeRule.onNodeWithText("Istanbul → Bursa").assertIsDisplayed()
-        composeRule.onNodeWithText("On time").assertIsDisplayed()
-        composeRule.onNodeWithText("+40 min").assertIsDisplayed()
-        composeRule.onNodeWithText("Cancelled").assertIsDisplayed()
         composeRule.onNodeWithText("3 sailings").assertIsDisplayed()
+        listOf("On time", "+40 min", "Cancelled").forEach { status ->
+            scrollListTo(status)
+            composeRule.onNodeWithText(status).assertIsDisplayed()
+        }
     }
 
     @Test
     fun tappingACardOpensThatSailing() {
         show(SailingsListState.Content(sailings))
 
+        scrollListTo("Copenhagen → Oslo")
         composeRule.onNodeWithText("Copenhagen → Oslo").performClick()
 
         assertEquals(listOf(sailings[1]), clicked)

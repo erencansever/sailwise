@@ -30,10 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -99,7 +101,9 @@ internal fun SailingsContent(
                 when (val list = uiState.list) {
                     SailingsListState.Loading -> LoadingState()
                     is SailingsListState.Content -> LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag(SailingsTestTags.LIST),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -137,6 +141,11 @@ internal fun SailingsContent(
         }
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
+}
+
+/** Stable handles for UI tests, independent of texts and layout. */
+object SailingsTestTags {
+    const val LIST = "sailings_list"
 }
 
 /** Pull-to-refresh needs a scrollable child, even for a single centered message. */
@@ -180,7 +189,7 @@ private fun SearchAndFilters(uiState: SailingsUiState, onEvent: (SailingsEvent) 
             value = uiState.query,
             onValueChange = { onEvent(SailingsEvent.QueryChanged(it)) },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.search_hint)) },
+            placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
             trailingIcon = {
                 if (uiState.query.isNotEmpty()) {
